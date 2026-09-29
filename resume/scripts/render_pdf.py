@@ -97,6 +97,10 @@ def convert_docx_to_pdf(input_path: Path, output_path: Path) -> None:
                 "XDG_CONFIG_HOME": str(config_dir),
                 "XDG_CACHE_HOME": str(cache_dir),
                 "XDG_RUNTIME_DIR": str(runtime_dir),
+                # Nothing accepts TCP on localhost:631 here. LibreOffice waits
+                # through the CUPS connect timeout unless the server is a
+                # socket path that fails immediately.
+                "CUPS_SERVER": str(runtime_dir / "cups.sock"),
             }
         )
         completed = subprocess.run(
