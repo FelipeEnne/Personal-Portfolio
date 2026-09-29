@@ -105,7 +105,11 @@ JOB_TITLE_TERMS = (
     "data engineer", "engenheiro de dados", "data analyst", "analista de dados",
 )
 
-GENERIC_PROJECT_SKILLS = {"Git", "GitHub"}
+# Commodity skills confirm a web project but must not decide its rank.
+# HTML/CSS sit with Git: a learning app that lists them alongside React
+# should not outrank a featured project that matches the job's core stack.
+GENERIC_PROJECT_SKILLS = {"Git", "GitHub", "HTML5", "CSS3"}
+FEATURED_PROJECT_BOOST = 80
 
 PROJECT_SIGNAL_BOOSTS = {
     "github-activity-lakehouse": (
@@ -455,6 +459,53 @@ def select_experiences(
     return [record for _, _, record in sorted(chosen, key=lambda item: item[1])]
 
 
+def score_project(
+    record: dict[str, Any],
+    index: int,
+    matched: set[str],
+    job_tokens: set[str],
+    inventory: list[str],
+    job_text: str,
+) -> tuple[int, bool, int, dict[str, Any]]:
+    """Rank one project for a job.
+
+    Substantive technology matches dominate. HTML, CSS, Git and GitHub are
+    weak evidence. A featured project with a real technology match receives
+    a fixed boost so a learning app that lists many commodity skills cannot
+    outrank it.
+    """
+    record_values = record_skill_values(record, ("technologies", "concepts"))
+    record_skills = {
+        canonical
+        for value in record_values
+        if (canonical := canonicalize_term(value, inventory)) is not None
+    }
+    matched_record_skills = matched & record_skills
+    skill_score = sum(
+        10 if skill in GENERIC_PROJECT_SKILLS else 100
+        for skill in matched_record_skills
+    )
+    direct_score = sum(
+        40
+        for value in record_values
+        if canonicalize_term(value, inventory) is None
+        and phrase_position(job_text, value) is not None
+    )
+    overlap = len(text_tokens(localized_record_text(record)) & job_tokens)
+    signals = PROJECT_SIGNAL_BOOSTS.get(record.get("id"), ())
+    signal_score = sum(
+        25 for signal in signals if phrase_position(job_text, signal) is not None
+    )
+    score = skill_score + direct_score + min(overlap, 20) + signal_score
+    if matched_record_skills and matched_record_skills <= GENERIC_PROJECT_SKILLS:
+        score = min(score, 30)
+    featured = bool(record.get("featured"))
+    substantive = matched_record_skills - GENERIC_PROJECT_SKILLS
+    if featured and substantive:
+        score += FEATURED_PROJECT_BOOST
+    return (score, featured, index, record)
+
+
 def select_projects(
     records: list[dict[str, Any]],
     matched: set[str],
@@ -462,35 +513,10 @@ def select_projects(
     inventory: list[str],
     job_text: str,
 ) -> list[dict[str, Any]]:
-    scored = []
-    for index, record in enumerate(records):
-        record_values = record_skill_values(record, ("technologies", "concepts"))
-        record_skills = {
-            canonical
-            for value in record_values
-            if (canonical := canonicalize_term(value, inventory)) is not None
-        }
-        matched_record_skills = matched & record_skills
-        skill_score = sum(
-            10 if skill in GENERIC_PROJECT_SKILLS else 100
-            for skill in matched_record_skills
-        )
-        direct_score = sum(
-            40
-            for value in record_values
-            if canonicalize_term(value, inventory) is None
-            and phrase_position(job_text, value) is not None
-        )
-        overlap = len(text_tokens(localized_record_text(record)) & job_tokens)
-        signals = PROJECT_SIGNAL_BOOSTS.get(record.get("id"), ())
-        signal_score = sum(
-            25 for signal in signals if phrase_position(job_text, signal) is not None
-        )
-        score = skill_score + direct_score + min(overlap, 20) + signal_score
-        if matched_record_skills and matched_record_skills <= GENERIC_PROJECT_SKILLS:
-            score = min(score, 30)
-        featured = bool(record.get("featured"))
-        scored.append((score, featured, index, record))
+    scored = [
+        score_project(record, index, matched, job_tokens, inventory, job_text)
+        for index, record in enumerate(records)
+    ]
     scored.sort(key=lambda item: (-item[0], -int(item[1]), item[2]))
     selected = scored[: min(2, len(scored))]
     if len(scored) > 2:

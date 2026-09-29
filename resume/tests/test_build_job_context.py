@@ -52,6 +52,32 @@ class BuildJobContextTests(unittest.TestCase):
             {"info-covid19-app", "find-your-course"}.intersection(projects)
         )
 
+    def test_fullstack_job_prefers_featured_projects_over_learning_app(self) -> None:
+        context = self.build_fixture("fullstack-web-job.txt")
+        project_ids = [project["id"] for project in context["projects"]]
+        self.assertNotEqual(project_ids[0], "info-covid19-app")
+        self.assertNotIn("info-covid19-app", project_ids)
+        self.assertTrue(context["projects"][0]["featured"])
+        self.assertIn(
+            project_ids[0],
+            {
+                "wikipedia-live-analytics",
+                "salesforce-data360-customer-intelligence",
+            },
+        )
+        expanded, _report = expansion.expand_context(
+            context,
+            self.canonical,
+            "en",
+            context["job"],
+            lambda _candidate: 2,
+            (FIXTURES / "fullstack-web-job.txt").read_text(encoding="utf-8"),
+        )
+        expanded_ids = [project["id"] for project in expanded["projects"]]
+        self.assertEqual(expanded_ids[:2], project_ids[:2])
+        self.assertNotIn("info-covid19-app", expanded_ids)
+        self.assertTrue(all(project["featured"] for project in expanded["projects"]))
+
     def test_graphql_uses_professional_kuadro_evidence_and_node_alias(self) -> None:
         context = self.build_fixture("graphql-job.txt")
         self.assertEqual(self.evidence_for(context, "GraphQL")["level"], "professional")

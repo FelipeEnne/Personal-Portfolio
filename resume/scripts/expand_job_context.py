@@ -110,6 +110,7 @@ def expand_context(
     language: str,
     analysis: dict[str, Any],
     page_counter: Callable[[dict[str, Any]], int],
+    job_text: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Try exactly one third project, then canonical skills in inventory order."""
     result = copy.deepcopy(context)
@@ -122,21 +123,30 @@ def expand_context(
         "third_project": {"attempted": False, "kept": False, "pages": None},
         "additional_skills": {"kept": [], "rejected": []},
     }
-    job_tokens = jobs.text_tokens(
-        " ".join((*analysis.get("responsibilities", []), *analysis.get("required", []),
-                  *analysis.get("preferred", [])))
+    section_text = " ".join(
+        (*analysis.get("responsibilities", []), *analysis.get("required", []),
+         *analysis.get("preferred", []))
     )
+    ranking_text = job_text if job_text is not None else section_text
+    job_tokens = jobs.text_tokens(ranking_text)
     project_records = base.validate_unique_ids(
         base.require_list(canonical["projects"].get("projects"), "projects"), "projects"
     )
     current_ids = [item["id"] for item in result["projects"]]
     # The directed context may already contain a third item. Re-evaluate it as
     # the sole expansion candidate while preserving the first two positions.
+    # Use the same project rank as the directed selector.
     primary_ids = current_ids[:2]
+    skill_inventory = [
+        skill
+        for values in jobs.canonical_skill_groups(canonical["profile"]).values()
+        for skill in values
+    ]
+    matched = set(analysis["matched_skills"])
     inventory = [
-        (jobs.relevance_score(record, set(analysis["matched_skills"]), job_tokens,
-                              [skill for values in jobs.canonical_skill_groups(canonical["profile"]).values() for skill in values]),
-         bool(record.get("featured")), index, record)
+        jobs.score_project(
+            record, index, matched, job_tokens, skill_inventory, ranking_text
+        )
         for index, record in enumerate(project_records)
         if record["id"] not in primary_ids
     ]
@@ -193,7 +203,7 @@ def main() -> int:
             candidate, args.lang, slug
         )
         expanded, report = expand_context(
-            context, canonical, args.lang, analysis, counter
+            context, canonical, args.lang, analysis, counter, job_text
         )
         output = JOBS_OUTPUT_DIR / slug / f"resume-context-{args.lang}.json"
         jobs.write_job_context(expanded, output)

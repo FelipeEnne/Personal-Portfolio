@@ -1,0 +1,15 @@
+Title: Full Stack Developer
+Requirements:
+- Node.js
+- Python
+- React
+- JavaScript
+- HTML5
+- CSS3
+- PostgreSQL
+- REST APIs
+- GraphQL
+- Docker
+- Git
+Responsibilities:
+- Integrate frontend and backend services.
