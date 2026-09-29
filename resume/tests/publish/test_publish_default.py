@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from resume.scripts import publish_default
+from resume.scripts.publish import publish_default
 
 
 def write_pdf(

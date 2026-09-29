@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RESUME_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "default"
 JOBS_RESUME_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
 PUBLIC_DOC_DIR = REPOSITORY_ROOT / "assets" / "doc"

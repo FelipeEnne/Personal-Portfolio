@@ -5,11 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from resume.scripts import build_context as base
-from resume.scripts import build_job_context as jobs
-from resume.scripts import build_job_resume as job_resume
-from resume.scripts import expand_job_context as expansion
-from resume.scripts import job_matching as matching
+from resume.scripts.context import build_context as base
+from resume.scripts.job import build_job_context as jobs
+from resume.scripts.job import build_job_resume as job_resume
+from resume.scripts.job import expand_job_context as expansion
+from resume.scripts.job import matching
 
 
 class JobMatchingTests(unittest.TestCase):

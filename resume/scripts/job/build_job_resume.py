@@ -11,13 +11,14 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-try:
-    from resume.scripts import build_job_context
-except ModuleNotFoundError:  # Direct execution from resume/scripts/.
-    import build_job_context  # type: ignore[no-redef]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from resume.scripts.job import build_job_context
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = _REPO_ROOT
 JOBS_OUTPUT_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
 SCRIPTS_DIR = REPOSITORY_ROOT / "resume" / "scripts"
 
@@ -46,8 +47,22 @@ def build_job_resume(job: Path, language: str) -> tuple[Path, Path, Path]:
         raise JobResumeError("job description must be a .txt file")
 
     python = sys.executable
-    run_step([python, str(SCRIPTS_DIR / "build_job_context.py"), "--job", str(job), "--lang", language])
-    run_step([python, str(SCRIPTS_DIR / "expand_job_context.py"), "--job", str(job), "--lang", language])
+    run_step([
+        python,
+        str(SCRIPTS_DIR / "job" / "build_job_context.py"),
+        "--job",
+        str(job),
+        "--lang",
+        language,
+    ])
+    run_step([
+        python,
+        str(SCRIPTS_DIR / "job" / "expand_job_context.py"),
+        "--job",
+        str(job),
+        "--lang",
+        language,
+    ])
 
     try:
         job_slug = build_job_context.slugify(job.stem)
@@ -68,11 +83,11 @@ def build_job_resume(job: Path, language: str) -> tuple[Path, Path, Path]:
     docx_path = output_dir / f"Felipe_Enne_{label}_{suffix}.docx"
     pdf_path = output_dir / f"Felipe_Enne_{label}_{suffix}.pdf"
     run_step([
-        python, str(SCRIPTS_DIR / "render_docx.py"), "--context", str(context_path),
+        python, str(SCRIPTS_DIR / "docx" / "render_docx.py"), "--context", str(context_path),
         "--output", str(docx_path),
     ])
     run_step([
-        python, str(SCRIPTS_DIR / "render_pdf.py"), "--input", str(docx_path),
+        python, str(SCRIPTS_DIR / "pdf" / "render_pdf.py"), "--input", str(docx_path),
         "--output", str(pdf_path),
     ])
     return context_path, docx_path, pdf_path

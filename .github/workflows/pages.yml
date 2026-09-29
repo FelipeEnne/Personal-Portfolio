@@ -36,13 +36,13 @@ jobs:
         run: python3 -m pip install -r portfolio/requirements.txt
 
       - name: Build English portfolio context
-        run: python3 portfolio/scripts/build_context.py --lang en
+        run: python3 portfolio/scripts/context/build_context.py --lang en
 
       - name: Build Portuguese portfolio context
-        run: python3 portfolio/scripts/build_context.py --lang pt
+        run: python3 portfolio/scripts/context/build_context.py --lang pt
 
       - name: Render static portfolio
-        run: python3 portfolio/scripts/render_site.py
+        run: python3 portfolio/scripts/site/render_site.py
 
       - name: Validate static site
         run: |

@@ -34,7 +34,7 @@ except ImportError:  # pragma: no cover - depends on the execution environment
     raise SystemExit(2)
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 CONTEXT_DIR = REPOSITORY_ROOT / "generated" / "portfolio"
 TEMPLATE_DIR = REPOSITORY_ROOT / "portfolio" / "templates"
 SCHEMA_PATH = REPOSITORY_ROOT / "portfolio" / "schema" / "portfolio-context.schema.json"

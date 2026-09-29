@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from resume.scripts import render_pdf
+from resume.scripts.pdf import render_pdf
 
 
 class RenderPdfTests(unittest.TestCase):

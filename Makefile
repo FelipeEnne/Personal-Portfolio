@@ -14,37 +14,37 @@ help:
 	@echo "  make test"
 
 test:
-	python3 -m unittest discover -s resume/tests -v
+	python3 -m unittest discover -s resume/tests -t . -v
 
 portfolio:
-	python3 portfolio/scripts/build_context.py --lang en
-	python3 portfolio/scripts/build_context.py --lang pt
-	python3 portfolio/scripts/render_site.py
+	python3 portfolio/scripts/context/build_context.py --lang en
+	python3 portfolio/scripts/context/build_context.py --lang pt
+	python3 portfolio/scripts/site/render_site.py
 
 resume-default-en:
-	python3 resume/scripts/build_context.py --lang en
-	python3 resume/scripts/render_docx.py --lang en
-	python3 resume/scripts/render_pdf.py --lang en
+	python3 resume/scripts/context/build_context.py --lang en
+	python3 resume/scripts/docx/render_docx.py --lang en
+	python3 resume/scripts/pdf/render_pdf.py --lang en
 
 resume-default-pt:
-	python3 resume/scripts/build_context.py --lang pt
-	python3 resume/scripts/render_docx.py --lang pt
-	python3 resume/scripts/render_pdf.py --lang pt
+	python3 resume/scripts/context/build_context.py --lang pt
+	python3 resume/scripts/docx/render_docx.py --lang pt
+	python3 resume/scripts/pdf/render_pdf.py --lang pt
 
 resume-job-en:
-	python3 resume/scripts/build_job_resume.py \
+	python3 resume/scripts/job/build_job_resume.py \
 		--job $(JOB) \
 		--lang en
 
 resume-job-pt:
-	python3 resume/scripts/build_job_resume.py \
+	python3 resume/scripts/job/build_job_resume.py \
 		--job $(JOB) \
 		--lang pt
 
 # Publication is intentionally separate from generation and keeps the
 # interactive YES confirmation; never pass --yes here.
 publish-default:
-	python3 resume/scripts/publish_default.py
+	python3 resume/scripts/publish/publish_default.py
 
 clean:
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +

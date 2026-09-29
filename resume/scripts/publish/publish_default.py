@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Callable, TextIO
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 A4_WIDTH_POINTS = 595.276
 A4_HEIGHT_POINTS = 841.890
 A4_TOLERANCE_POINTS = 2.0

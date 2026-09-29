@@ -6,14 +6,14 @@ generation pipeline:
 ```text
 career/*.yaml
     -> resume/config/default.yaml (general-resume presentation policy)
-    -> resume/scripts/build_context.py
+    -> resume/scripts/context/build_context.py
     -> generated/resumes/resume-context-<language>.json
-    -> resume/scripts/render_docx.py + docs/CV/template-<language>.docx
+    -> resume/scripts/docx/render_docx.py + docs/CV/template-<language>.docx
     -> generated/resumes/default/*.docx
-    -> resume/scripts/render_pdf.py
+    -> resume/scripts/pdf/render_pdf.py
     -> generated/resumes/default/*.pdf
     -> human review
-    -> resume/scripts/publish_default.py
+    -> resume/scripts/publish/publish_default.py
     -> assets/doc/*.pdf
 ```
 
@@ -61,7 +61,7 @@ Their outputs remain under `generated/resumes/jobs/<slug>/`.
 The `resume-default-*` targets generate only the general resume files under
 `generated/resumes/default/`. They do **not** publish to `assets/doc/`.
 Public replacement remains an explicit, separate operation through
-`resume/scripts/publish_default.py` after human review.
+`resume/scripts/publish/publish_default.py` after human review.
 
 The `publish-default` target is a convenience wrapper for that script. It has
 no generation prerequisites and never passes `--yes`, so the interactive `YES`
@@ -72,8 +72,8 @@ confirmation still applies.
 From the repository root:
 
 ```bash
-python3 resume/scripts/build_context.py --lang en
-python3 resume/scripts/build_context.py --lang pt
+python3 resume/scripts/context/build_context.py --lang en
+python3 resume/scripts/context/build_context.py --lang pt
 ```
 
 The default outputs are:
@@ -86,7 +86,7 @@ generated/resumes/resume-context-pt.json
 Use `--output` to choose another JSON destination:
 
 ```bash
-python3 resume/scripts/build_context.py --lang en --output /tmp/resume-context.json
+python3 resume/scripts/context/build_context.py --lang en --output /tmp/resume-context.json
 ```
 
 Before constructing a context, the script parses every YAML file below
@@ -123,8 +123,8 @@ The resulting JSON follows
 After building the contexts, render copies of the existing DOCX templates:
 
 ```bash
-python3 resume/scripts/render_docx.py --lang en
-python3 resume/scripts/render_docx.py --lang pt
+python3 resume/scripts/docx/render_docx.py --lang en
+python3 resume/scripts/docx/render_docx.py --lang pt
 ```
 
 The default outputs are:
@@ -150,8 +150,8 @@ available as either `libreoffice` or `soffice` in `PATH`.
 Convert the generated default DOCX files with:
 
 ```bash
-python3 resume/scripts/render_pdf.py --lang en
-python3 resume/scripts/render_pdf.py --lang pt
+python3 resume/scripts/pdf/render_pdf.py --lang en
+python3 resume/scripts/pdf/render_pdf.py --lang pt
 ```
 
 The default outputs are:
@@ -170,18 +170,18 @@ Review both generated PDFs before publishing them. Confirm their content,
 language, layout, links, and pagination. The complete default-resume flow is:
 
 ```bash
-python3 resume/scripts/build_context.py --lang en
-python3 resume/scripts/build_context.py --lang pt
+python3 resume/scripts/context/build_context.py --lang en
+python3 resume/scripts/context/build_context.py --lang pt
 
-python3 resume/scripts/render_docx.py --lang en
-python3 resume/scripts/render_docx.py --lang pt
+python3 resume/scripts/docx/render_docx.py --lang en
+python3 resume/scripts/docx/render_docx.py --lang pt
 
-python3 resume/scripts/render_pdf.py --lang en
-python3 resume/scripts/render_pdf.py --lang pt
+python3 resume/scripts/pdf/render_pdf.py --lang en
+python3 resume/scripts/pdf/render_pdf.py --lang pt
 
 # revisar PDFs
 
-python3 resume/scripts/publish_default.py  # ou: make publish-default
+python3 resume/scripts/publish/publish_default.py  # ou: make publish-default
 ```
 
 `publish_default.py` has fixed source and destination paths and does not accept
@@ -193,7 +193,7 @@ both previous public PDFs if replacement fails.
 For a deliberately approved non-interactive publication, use:
 
 ```bash
-python3 resume/scripts/publish_default.py --yes
+python3 resume/scripts/publish/publish_default.py --yes
 ```
 
 Do not pass `--yes` from generation scripts. Generation, human review, and
@@ -217,7 +217,7 @@ are private application inputs and should remain ignored by Git. The
 recommended one-command workflow is:
 
 ```bash
-python3 resume/scripts/build_job_resume.py \
+python3 resume/scripts/job/build_job_resume.py \
   --job resume/jobs/vaga.txt \
   --lang pt
 ```
@@ -229,7 +229,7 @@ Use `--lang en` for English. This runs, in order,
 The individual context command remains available for inspection:
 
 ```bash
-python3 resume/scripts/build_job_context.py \
+python3 resume/scripts/job/build_job_context.py \
   --job resume/jobs/example.txt \
   --lang en
 ```
@@ -261,10 +261,10 @@ pages.
 Render the context without changing the default commands:
 
 ```bash
-python3 resume/scripts/render_docx.py \
+python3 resume/scripts/docx/render_docx.py \
   --context generated/resumes/jobs/example/resume-context-en.json
 
-python3 resume/scripts/render_pdf.py \
+python3 resume/scripts/pdf/render_pdf.py \
   --input generated/resumes/jobs/example/Felipe_Enne_Example_EN.docx
 ```
 

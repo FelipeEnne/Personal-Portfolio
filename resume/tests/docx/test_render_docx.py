@@ -10,8 +10,8 @@ from xml.etree import ElementTree as ET
 
 import yaml
 
-from resume.scripts import build_context as base
-from resume.scripts import render_docx
+from resume.scripts.context import build_context as base
+from resume.scripts.docx import render_docx
 
 
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

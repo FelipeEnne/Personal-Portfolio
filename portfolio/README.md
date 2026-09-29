@@ -11,14 +11,14 @@ career/*.yaml
       ↓
 portfolio/config/default.yaml
       ↓
-portfolio/scripts/build_context.py
+portfolio/scripts/context/build_context.py
       ↓
 generated/portfolio/portfolio-context-en.json
 generated/portfolio/portfolio-context-pt.json
       ↓
 portfolio/templates/index.html
       ↓
-portfolio/scripts/render_site.py
+portfolio/scripts/site/render_site.py
       ↓
 _site/index.html
 _site/pt/index.html
@@ -40,9 +40,9 @@ is missing. Technology names and proper names remain neutral strings.
 Generate both contexts and render the static site with:
 
 ```bash
-python3 portfolio/scripts/build_context.py --lang en
-python3 portfolio/scripts/build_context.py --lang pt
-python3 portfolio/scripts/render_site.py
+python3 portfolio/scripts/context/build_context.py --lang en
+python3 portfolio/scripts/context/build_context.py --lang pt
+python3 portfolio/scripts/site/render_site.py
 ```
 
 Install the required Python packages, if necessary, with:
@@ -58,7 +58,7 @@ Each generated context is validated against Draft 2020-12 schema
 
 `portfolio/templates/index.html` defines the visual HTML structure and reuses
 the classes from the existing stylesheet. It is not a source of professional
-facts. `portfolio/scripts/render_site.py` validates the generated EN and PT
+facts. `portfolio/scripts/site/render_site.py` validates the generated EN and PT
 contexts again, escapes professional text through Jinja2, and creates:
 
 ```text

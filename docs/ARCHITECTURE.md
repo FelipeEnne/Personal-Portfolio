@@ -60,14 +60,14 @@ career/*.yaml
     ↓
 portfolio/config/default.yaml
     ↓
-portfolio/scripts/build_context.py --lang en|pt
+portfolio/scripts/context/build_context.py --lang en|pt
     ↓
 generated/portfolio/portfolio-context-en.json
 generated/portfolio/portfolio-context-pt.json
     ↓
 portfolio/templates/index.html
     ↓
-portfolio/scripts/render_site.py
+portfolio/scripts/site/render_site.py
     ↓
 _site/index.html
 _site/pt/index.html
@@ -83,10 +83,10 @@ and the static renderer, then uploads only `_site/`.
 `resume/config/default.yaml` is the presentation policy for the general
 resume. The scripts are:
 
-- `resume/scripts/build_context.py` — validates canonical YAML and builds a resolved context.
-- `resume/scripts/render_docx.py` — fills the language-specific DOCX template.
-- `resume/scripts/render_pdf.py` — converts generated DOCX using LibreOffice.
-- `resume/scripts/publish_default.py` — explicitly publishes the two approved PDFs.
+- `resume/scripts/context/build_context.py` — validates canonical YAML and builds a resolved context.
+- `resume/scripts/docx/render_docx.py` — fills the language-specific DOCX template.
+- `resume/scripts/pdf/render_pdf.py` — converts generated DOCX using LibreOffice.
+- `resume/scripts/publish/publish_default.py` — explicitly publishes the two approved PDFs.
 
 Generation is:
 
@@ -122,7 +122,7 @@ replacement.
 ## 6. Job-specific resume pipeline
 
 Job descriptions are private local inputs under `resume/jobs/`. The main
-orchestrator is `resume/scripts/build_job_resume.py`:
+orchestrator is `resume/scripts/job/build_job_resume.py`:
 
 ```text
 resume/jobs/<job>.txt + career/*.yaml

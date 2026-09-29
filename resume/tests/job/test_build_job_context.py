@@ -5,14 +5,15 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from resume.scripts import build_context as base
-from resume.scripts import build_job_context as jobs
-from resume.scripts import expand_job_context as expansion
-from resume.scripts import build_job_resume as job_resume
-from resume.scripts import render_docx, render_pdf
+from resume.scripts.context import build_context as base
+from resume.scripts.docx import render_docx
+from resume.scripts.job import build_job_context as jobs
+from resume.scripts.job import build_job_resume as job_resume
+from resume.scripts.job import expand_job_context as expansion
+from resume.scripts.pdf import render_pdf
 
 
-FIXTURES = Path(__file__).parent / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 
 class BuildJobContextTests(unittest.TestCase):
@@ -332,7 +333,9 @@ class BuildJobContextTests(unittest.TestCase):
                  patch.object(job_resume, "run_step", side_effect=lambda command: calls.append(command)):
                 paths = job_resume.build_job_resume(job, "pt")
             self.assertEqual(len(calls), 4)
-            self.assertEqual(calls[0][1], str(root / "scripts/build_job_context.py"))
+            self.assertEqual(
+                calls[0][1], str(root / "scripts/job/build_job_context.py")
+            )
             self.assertEqual(paths[1].name, "Felipe_Enne_Desenvolvedor_de_Software_II_PT.docx")
             self.assertEqual(paths[2].name, "Felipe_Enne_Desenvolvedor_de_Software_II_PT.pdf")
 

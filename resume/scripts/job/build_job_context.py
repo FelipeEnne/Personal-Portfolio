@@ -9,6 +9,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 try:
     from jsonschema import Draft202012Validator, RefResolver
 except ImportError:  # pragma: no cover - depends on the execution environment
@@ -19,15 +23,11 @@ except ImportError:  # pragma: no cover - depends on the execution environment
     )
     raise SystemExit(2)
 
-try:
-    from resume.scripts import build_context as base
-    from resume.scripts import job_matching as matching
-except ModuleNotFoundError:  # Direct script execution from resume/scripts/.
-    import build_context as base  # type: ignore[no-redef]
-    import job_matching as matching  # type: ignore[no-redef]
+from resume.scripts.context import build_context as base
+from resume.scripts.job import matching as matching
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = _REPO_ROOT
 CAREER_DIR = REPOSITORY_ROOT / "career"
 JOBS_OUTPUT_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
 BASE_SCHEMA_PATH = REPOSITORY_ROOT / "resume/schema/resume-context.schema.json"

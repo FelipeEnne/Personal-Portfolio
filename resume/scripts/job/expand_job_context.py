@@ -11,20 +11,18 @@ import sys
 from pathlib import Path
 from typing import Any, Callable
 
-try:
-    from resume.scripts import build_context as base
-    from resume.scripts import build_job_context as jobs
-    from resume.scripts import job_matching as matching
-    from resume.scripts import render_docx, render_pdf
-except ModuleNotFoundError:  # Direct execution from resume/scripts/.
-    import build_context as base  # type: ignore[no-redef]
-    import build_job_context as jobs  # type: ignore[no-redef]
-    import job_matching as matching  # type: ignore[no-redef]
-    import render_docx  # type: ignore[no-redef]
-    import render_pdf  # type: ignore[no-redef]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from resume.scripts.context import build_context as base
+from resume.scripts.docx import render_docx
+from resume.scripts.job import build_job_context as jobs
+from resume.scripts.job import matching as matching
+from resume.scripts.pdf import render_pdf
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = _REPO_ROOT
 CAREER_DIR = REPOSITORY_ROOT / "career"
 JOBS_OUTPUT_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
 MAX_PAGES = render_pdf.MAX_RESUME_PAGES

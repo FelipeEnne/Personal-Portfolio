@@ -20,7 +20,7 @@ except ImportError:  # pragma: no cover - depends on the execution environment
     raise SystemExit(2)
 
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 CAREER_DIR = REPOSITORY_ROOT / "career"
 DEFAULT_OUTPUT_DIR = REPOSITORY_ROOT / "generated" / "resumes"
 DEFAULT_CONFIG_PATH = REPOSITORY_ROOT / "resume" / "config" / "default.yaml"

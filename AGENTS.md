@@ -361,19 +361,19 @@ Current implemented flow:
 career/*.yaml
       │
       ▼
-resume/scripts/build_context.py
+resume/scripts/context/build_context.py
       │
       ▼
 generated/resumes/resume-context-*.json
       │
       ▼
-resume/scripts/render_docx.py
+resume/scripts/docx/render_docx.py
       │
       ▼
 generated/resumes/default/*.docx
       │
       ▼
-resume/scripts/render_pdf.py
+resume/scripts/pdf/render_pdf.py
       │
       ▼
 generated/resumes/default/*.pdf
@@ -466,14 +466,14 @@ Job-specific resumes are separate generated artifacts.
 
 The implemented deterministic context builder is:
 
-`resume/scripts/build_job_context.py`
+`resume/scripts/job/build_job_context.py`
 
 The complete one-command job workflow is:
 
-`resume/scripts/build_job_resume.py`
+`resume/scripts/job/build_job_resume.py`
 
 It runs the context builder, measured capacity expansion
-(`resume/scripts/expand_job_context.py`), DOCX rendering, and PDF rendering in
+(`resume/scripts/job/expand_job_context.py`), DOCX rendering, and PDF rendering in
 that order. Job descriptions live under `resume/jobs/` and are private
 relevance inputs; generated job contexts, DOCX files, and PDFs remain local
 artifacts under `generated/resumes/jobs/<slug>/`.
@@ -583,7 +583,7 @@ career/*.yaml
 portfolio/config/default.yaml
       │
       ▼
-portfolio/scripts/build_context.py
+portfolio/scripts/context/build_context.py
       │
       ▼
 generated/portfolio/portfolio-context-*.json
@@ -606,7 +606,7 @@ professional facts and should not be inferred from career data.
 
 `portfolio/templates/index.html` is the visual template for static portfolio
 generation. It is not a source of professional facts. Generated portfolio
-contexts provide professional content to `portfolio/scripts/render_site.py`,
+contexts provide professional content to `portfolio/scripts/site/render_site.py`,
 which writes the static EN/PT site under `_site/`.
 
 `_site/` is generated output and must not be treated as canonical data or
@@ -674,7 +674,7 @@ assets/doc/Currículo.pdf
 
 Publishing must require an explicit action.
 
-`resume/scripts/publish_default.py` is the only official operation for
+`resume/scripts/publish/publish_default.py` is the only official operation for
 publishing the approved general EN/PT resumes to `assets/doc/`. It uses fixed
 default-resume paths and requires explicit confirmation (interactive `YES` or
 an intentionally supplied `--yes`). Resume generation and public publication
@@ -1051,12 +1051,12 @@ limitation when relevant.
 
 The resume generator currently includes:
 
-* `resume/scripts/build_context.py`
-* `resume/scripts/build_job_context.py`
-* `resume/scripts/expand_job_context.py`
-* `resume/scripts/build_job_resume.py`
-* `resume/scripts/render_docx.py`
-* `resume/scripts/render_pdf.py`
+* `resume/scripts/context/build_context.py`
+* `resume/scripts/job/build_job_context.py`
+* `resume/scripts/job/expand_job_context.py`
+* `resume/scripts/job/build_job_resume.py`
+* `resume/scripts/docx/render_docx.py`
+* `resume/scripts/pdf/render_pdf.py`
 * `resume/schema/resume-context.schema.json`
 * `resume/schema/job-resume-context.schema.json`
 * `resume/requirements.txt`
@@ -1072,12 +1072,12 @@ explicitly configured.
 Examples:
 
 ```bash
-python3 resume/scripts/build_context.py --lang en
-python3 resume/scripts/build_context.py --lang pt
-python3 resume/scripts/render_docx.py --lang en
-python3 resume/scripts/render_docx.py --lang pt
-python3 resume/scripts/render_pdf.py --lang en
-python3 resume/scripts/render_pdf.py --lang pt
+python3 resume/scripts/context/build_context.py --lang en
+python3 resume/scripts/context/build_context.py --lang pt
+python3 resume/scripts/docx/render_docx.py --lang en
+python3 resume/scripts/docx/render_docx.py --lang pt
+python3 resume/scripts/pdf/render_pdf.py --lang en
+python3 resume/scripts/pdf/render_pdf.py --lang pt
 ```
 
 Do not assume that the `python` alias exists.
@@ -1098,7 +1098,7 @@ docs/CV/template-*.docx
 generated/resumes/default/*.docx
       │
       ▼
-resume/scripts/render_pdf.py
+resume/scripts/pdf/render_pdf.py
       │
       ▼
 generated/resumes/default/*.pdf
@@ -1320,8 +1320,10 @@ history and must remain separate from public portfolio publication.
 
 * Follow the framework's convention when one applies.
 * Prefer small focused modules over god files.
-* Predictable paths: `career/`, `resume/scripts/`, `resume/tests/`,
-  `portfolio/scripts/`, `generated/`.
+* Predictable paths: `career/`, `resume/scripts/context/`,
+  `resume/scripts/docx/`, `resume/scripts/job/`, `resume/scripts/pdf/`,
+  `resume/scripts/publish/`, `resume/tests/`, `portfolio/scripts/context/`,
+  `portfolio/scripts/site/`, `generated/`.
 
 ---
 
