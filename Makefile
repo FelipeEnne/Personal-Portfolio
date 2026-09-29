@@ -16,6 +16,7 @@ help:
 
 test:
 	python3 -m unittest discover -s resume/tests -t . -v
+	python3 -m unittest discover -s portfolio/tests -t . -v
 
 portfolio:
 	python3 portfolio/scripts/context/build_context.py --lang en

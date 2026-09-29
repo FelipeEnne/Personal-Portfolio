@@ -1310,7 +1310,8 @@ history and must remain separate from public portfolio publication.
 # Tests
 
 * Tests run with a single command: `make test`
-  (`python3 -m unittest discover -s resume/tests -t . -v`).
+  (`python3 -m unittest discover -s resume/tests -t . -v` then
+  `python3 -m unittest discover -s portfolio/tests -t . -v`).
 * Every new function gets a test. Bug fixes get a regression test.
 * Mock external I/O (API, DB, filesystem) with named fake classes,
   not inline stubs.
