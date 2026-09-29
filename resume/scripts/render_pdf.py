@@ -17,6 +17,7 @@ DEFAULT_RESUME_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "default"
 JOBS_RESUME_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
 PUBLIC_DOC_DIR = REPOSITORY_ROOT / "assets" / "doc"
 TEMPLATE_DIR = REPOSITORY_ROOT / "docs" / "CV"
+MAX_RESUME_PAGES = 2
 
 
 class PdfRenderError(RuntimeError):
@@ -133,6 +134,17 @@ def convert_docx_to_pdf(input_path: Path, output_path: Path) -> None:
         converted_path.replace(output_path)
 
 
+def page_count_warning(pages: int | None) -> str | None:
+    if pages is None:
+        return "Warning: could not determine generated PDF page count"
+    if pages > MAX_RESUME_PAGES:
+        return (
+            f"Warning: generated PDF has {pages} pages; "
+            f"the target is at most {MAX_RESUME_PAGES}"
+        )
+    return None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Convert a generated resume DOCX to PDF."
@@ -176,14 +188,9 @@ def main() -> int:
         return 1
 
     print(f"Rendered PDF written to {output_path}")
-    pages = pdf_page_count(output_path)
-    if pages is None:
-        print("Warning: could not determine generated PDF page count", file=sys.stderr)
-    elif pages > 2:
-        print(
-            f"Warning: generated PDF has {pages} pages; the target is at most 2",
-            file=sys.stderr,
-        )
+    warning = page_count_warning(pdf_page_count(output_path))
+    if warning:
+        print(warning, file=sys.stderr)
     return 0
 
 

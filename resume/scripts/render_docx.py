@@ -49,6 +49,36 @@ W_HYPERLINK = qn(WORD_NS, "hyperlink")
 W_SECTPR = qn(WORD_NS, "sectPr")
 R_ID = qn(REL_NS, "id")
 
+# 9.5 pt. Portuguese copy is longer, so the body is one half-point under the
+# 10 pt (20 half-points) template size.
+PORTUGUESE_BODY_HALF_POINTS = 19
+# 0.1 inch hanging indent for bullets that are not using Word numbering.
+BULLET_HANGING_TWIPS = 144
+
+# Paragraph indexes taken from the canonical DOCX templates.
+TEMPLATE_PARAGRAPH_INDEX = {
+    "name": 0,
+    "title": 1,
+    "contact": 2,
+    "summary": 3,
+    "top_spacer": 4,
+    "skills_heading": 5,
+    "skill": 6,
+    "skills_spacer": 15,
+    "experiences_heading": 16,
+    "experience_header": 17,
+    "experience_bullet": 18,
+    "experience_spacer": 21,
+    "education_heading": 43,
+    "education_header": 44,
+    "education_bullet": 45,
+    "education_spacer": 46,
+    "projects_heading": 50,
+    "project_header": 51,
+    "project_bullet": 52,
+}
+MIN_TEMPLATE_PARAGRAPHS = max(TEMPLATE_PARAGRAPH_INDEX.values()) + 1
+
 
 LANGUAGE_LABELS = {
     "en": {
@@ -278,12 +308,19 @@ def set_paragraph_font_size(paragraph: ET.Element, half_points: int) -> None:
             size.set(qn(WORD_NS, "val"), str(half_points))
 
 
+def apply_portuguese_body_font(paragraph: ET.Element, language: str) -> None:
+    if language == "pt":
+        set_paragraph_font_size(paragraph, PORTUGUESE_BODY_HALF_POINTS)
+
+
 def make_bullet(prototype: ET.Element, text: str) -> ET.Element:
     paragraph = deepcopy(prototype)
     numbered = has_numbering(paragraph)
     prefix = "" if numbered else "· "
     if not numbered:
-        set_paragraph_indent(paragraph, left=144, hanging=144)
+        set_paragraph_indent(
+            paragraph, left=BULLET_HANGING_TWIPS, hanging=BULLET_HANGING_TWIPS
+        )
     return set_single_run_text(paragraph, prefix + text)
 
 
@@ -401,9 +438,12 @@ def append_project_link_paragraph(
     paragraph = deepcopy(bullet_prototype)
     regular_run = first_text_run(paragraph)
     clear_paragraph(paragraph)
-    prefix = "" if has_numbering(paragraph) else "· "
-    if not has_numbering(paragraph):
-        set_paragraph_indent(paragraph, left=144, hanging=144)
+    numbered = has_numbering(paragraph)
+    prefix = "" if numbered else "· "
+    if not numbered:
+        set_paragraph_indent(
+            paragraph, left=BULLET_HANGING_TWIPS, hanging=BULLET_HANGING_TWIPS
+        )
     append_text(paragraph, regular_run, f"{prefix}{labels['links']}: ")
     for index, (label, target) in enumerate(links):
         if index:
@@ -425,34 +465,18 @@ def render_body(
     if body is None:
         raise RenderError("template has no document body")
     paragraphs = [child for child in body if child.tag == W_P]
-    if len(paragraphs) < 53:
+    if len(paragraphs) < MIN_TEMPLATE_PARAGRAPHS:
         raise RenderError(
-            f"template has {len(paragraphs)} paragraphs; at least 53 are required"
+            "template has "
+            f"{len(paragraphs)} paragraphs; at least {MIN_TEMPLATE_PARAGRAPHS} "
+            "are required"
         )
     section_properties = body.find(W_SECTPR)
     if section_properties is None:
         raise RenderError("template has no section properties")
 
     prototypes = {
-        "name": paragraphs[0],
-        "title": paragraphs[1],
-        "contact": paragraphs[2],
-        "summary": paragraphs[3],
-        "top_spacer": paragraphs[4],
-        "skills_heading": paragraphs[5],
-        "skill": paragraphs[6],
-        "skills_spacer": paragraphs[15],
-        "experiences_heading": paragraphs[16],
-        "experience_header": paragraphs[17],
-        "experience_bullet": paragraphs[18],
-        "experience_spacer": paragraphs[21],
-        "education_heading": paragraphs[43],
-        "education_header": paragraphs[44],
-        "education_bullet": paragraphs[45],
-        "education_spacer": paragraphs[46],
-        "projects_heading": paragraphs[50],
-        "project_header": paragraphs[51],
-        "project_bullet": paragraphs[52],
+        name: paragraphs[index] for name, index in TEMPLATE_PARAGRAPH_INDEX.items()
     }
     contact_hyperlink_run = deepcopy(hyperlink_run(prototypes["contact"]))
     labels = LANGUAGE_LABELS[language]
@@ -478,8 +502,7 @@ def render_body(
         deepcopy(prototypes["summary"]),
         require_string(context.get("summary"), "summary"),
     )
-    if language == "pt":
-        set_paragraph_font_size(summary_paragraph, 19)
+    apply_portuguese_body_font(summary_paragraph, language)
     items.append(summary_paragraph)
     items.append(deepcopy(prototypes["top_spacer"]))
 
@@ -502,8 +525,7 @@ def render_body(
         skill_paragraph = make_skill_paragraph(
             prototypes["skill"], label, skill_values
         )
-        if language == "pt":
-            set_paragraph_font_size(skill_paragraph, 19)
+        apply_portuguese_body_font(skill_paragraph, language)
         items.append(skill_paragraph)
     items.append(deepcopy(prototypes["skills_spacer"]))
 
@@ -541,8 +563,7 @@ def render_body(
             set_paragraph_flag(
                 bullet, "keepNext", highlight_index < len(highlights) - 1
             )
-            if language == "pt":
-                set_paragraph_font_size(bullet, 19)
+            apply_portuguese_body_font(bullet, language)
             items.append(bullet)
         if index < len(experiences) - 1:
             items.append(deepcopy(prototypes["experience_spacer"]))
@@ -575,8 +596,7 @@ def render_body(
         description = optional_string(record.get("description"), f"{path}.description")
         if description:
             bullet = make_bullet(prototypes["education_bullet"], description)
-            if language == "pt":
-                set_paragraph_font_size(bullet, 19)
+            apply_portuguese_body_font(bullet, language)
             items.append(bullet)
         if index < len(education) - 1:
             items.append(deepcopy(prototypes["education_spacer"]))
@@ -600,8 +620,7 @@ def render_body(
         description = optional_string(project.get("description"), f"{path}.description")
         if description:
             bullet = make_bullet(prototypes["project_bullet"], description)
-            if language == "pt":
-                set_paragraph_font_size(bullet, 19)
+            apply_portuguese_body_font(bullet, language)
             items.append(bullet)
         project_highlights = [
             require_string(
@@ -616,8 +635,7 @@ def render_body(
                 prototypes["project_bullet"],
                 " ".join(project_highlights),
             )
-            if language == "pt":
-                set_paragraph_font_size(bullet, 19)
+            apply_portuguese_body_font(bullet, language)
             items.append(bullet)
         links_start = len(items)
         append_project_link_paragraph(
@@ -628,8 +646,8 @@ def render_body(
             relationships,
             contact_hyperlink_run,
         )
-        if language == "pt" and len(items) > links_start:
-            set_paragraph_font_size(items[-1], 19)
+        if len(items) > links_start:
+            apply_portuguese_body_font(items[-1], language)
         if index < len(projects) - 1:
             items.append(deepcopy(prototypes["education_spacer"]))
 

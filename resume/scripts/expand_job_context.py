@@ -14,10 +14,12 @@ from typing import Any, Callable
 try:
     from resume.scripts import build_context as base
     from resume.scripts import build_job_context as jobs
+    from resume.scripts import job_matching as matching
     from resume.scripts import render_docx, render_pdf
 except ModuleNotFoundError:  # Direct execution from resume/scripts/.
     import build_context as base  # type: ignore[no-redef]
     import build_job_context as jobs  # type: ignore[no-redef]
+    import job_matching as matching  # type: ignore[no-redef]
     import render_docx  # type: ignore[no-redef]
     import render_pdf  # type: ignore[no-redef]
 
@@ -25,11 +27,24 @@ except ModuleNotFoundError:  # Direct execution from resume/scripts/.
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 CAREER_DIR = REPOSITORY_ROOT / "career"
 JOBS_OUTPUT_DIR = REPOSITORY_ROOT / "generated" / "resumes" / "jobs"
-MAX_PAGES = 2
+MAX_PAGES = render_pdf.MAX_RESUME_PAGES
 
 
 class ExpansionError(ValueError):
     """Raised when a job context cannot be expanded safely."""
+
+
+def canonical_highlight_count(record: dict[str, Any], language: str) -> int:
+    """How many canonical highlights exist for one language.
+
+    Ranking has to see every highlight. An empty or missing list still needs
+    the positive limit ``build_projects`` requires.
+    """
+    localized = record.get("highlights", {})
+    values = localized.get(language, []) if isinstance(localized, dict) else []
+    if isinstance(values, list) and values:
+        return len(values)
+    return 1
 
 
 def project_context(
@@ -39,12 +54,16 @@ def project_context(
     raw = base.build_projects(
         [record],
         language,
-        {"include": [record["id"]], "exclude": [], "max_highlights_per_project": 100},
+        {
+            "include": [record["id"]],
+            "exclude": [],
+            "max_highlights_per_project": canonical_highlight_count(record, language),
+        },
     )[0]
-    raw["highlights"] = jobs.rank_highlights(
+    raw["highlights"] = matching.rank_highlights(
         raw["highlights"],
         job_tokens,
-        jobs.MAX_PROJECT_HIGHLIGHTS,
+        matching.MAX_PROJECT_HIGHLIGHTS,
         analysis["matched_skills"],
         analysis,
     )
@@ -114,37 +133,26 @@ def expand_context(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Try exactly one third project, then canonical skills in inventory order."""
     result = copy.deepcopy(context)
-    # Keep the two strongest directed projects as the invariant base. If the
-    # directed selector already supplied a third, it is reconsidered below as
-    # the single capacity candidate rather than duplicated.
-    result["projects"] = result["projects"][:2]
+    # The first directed projects stay fixed. Any later directed project is
+    # dropped here and may return only if it is still the best remaining
+    # candidate and the measured page count allows it.
+    result["projects"] = result["projects"][: matching.DIRECTED_PROJECT_COUNT]
     report: dict[str, Any] = {
         "base_pages": page_counter(result),
         "third_project": {"attempted": False, "kept": False, "pages": None},
         "additional_skills": {"kept": [], "rejected": []},
     }
-    section_text = " ".join(
-        (*analysis.get("responsibilities", []), *analysis.get("required", []),
-         *analysis.get("preferred", []))
-    )
-    ranking_text = job_text if job_text is not None else section_text
-    job_tokens = jobs.text_tokens(ranking_text)
+    ranking_text = job_text if job_text is not None else matching.section_text(analysis)
+    job_tokens = matching.text_tokens(ranking_text)
     project_records = base.validate_unique_ids(
         base.require_list(canonical["projects"].get("projects"), "projects"), "projects"
     )
-    current_ids = [item["id"] for item in result["projects"]]
-    # The directed context may already contain a third item. Re-evaluate it as
-    # the sole expansion candidate while preserving the first two positions.
-    # Use the same project rank as the directed selector.
-    primary_ids = current_ids[:2]
-    skill_inventory = [
-        skill
-        for values in jobs.canonical_skill_groups(canonical["profile"]).values()
-        for skill in values
-    ]
+    primary_ids = [item["id"] for item in result["projects"]]
+    groups = matching.canonical_skill_groups(canonical["profile"])
+    skill_inventory = matching.skill_inventory(groups)
     matched = set(analysis["matched_skills"])
     inventory = [
-        jobs.score_project(
+        matching.score_project(
             record, index, matched, job_tokens, skill_inventory, ranking_text
         )
         for index, record in enumerate(project_records)
@@ -160,7 +168,6 @@ def expand_context(
             result = candidate
             report["third_project"]["kept"] = True
 
-    groups = jobs.canonical_skill_groups(canonical["profile"])
     present = {skill for group in result["skills"] for skill in group["items"]}
     for group, values in groups.items():
         for skill in values:
