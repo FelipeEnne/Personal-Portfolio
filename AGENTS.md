@@ -361,6 +361,9 @@ Current implemented flow:
 career/*.yaml
       │
       ▼
+resume/config/default.yaml
+      │
+      ▼
 resume/scripts/context/build_context.py
       │
       ▼
@@ -388,6 +391,9 @@ The context layer exists to separate:
 * canonical career data;
 * selection logic;
 * resume rendering.
+
+`resume/config/default.yaml` controls general-resume selection and order; it is
+not a source of career facts.
 
 The context should contain already-selected presentation data such as:
 
@@ -570,11 +576,8 @@ The public portfolio represents the general professional profile.
 
 It must not be customized for individual vacancies.
 
-The portfolio should eventually consume canonical data from:
-
-`career/*.yaml`
-
-The intended architecture is:
+The public portfolio consumes canonical data from `career/*.yaml`. The pipeline
+is:
 
 ```text
 career/*.yaml
@@ -589,7 +592,14 @@ portfolio/scripts/context/build_context.py
 generated/portfolio/portfolio-context-*.json
       │
       ▼
-general public portfolio
+portfolio/templates/index.html
+      │
+      ▼
+portfolio/scripts/site/render_site.py
+      │
+      ▼
+_site/index.html
+_site/pt/index.html
 ```
 
 Job descriptions must never influence the public portfolio.
@@ -1300,7 +1310,7 @@ history and must remain separate from public portfolio publication.
 # Tests
 
 * Tests run with a single command: `make test`
-  (`python3 -m unittest discover -s resume/tests -v`).
+  (`python3 -m unittest discover -s resume/tests -t . -v`).
 * Every new function gets a test. Bug fixes get a regression test.
 * Mock external I/O (API, DB, filesystem) with named fake classes,
   not inline stubs.

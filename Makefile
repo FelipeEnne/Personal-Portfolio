@@ -8,10 +8,11 @@ help:
 	@echo "  make resume-default-en"
 	@echo "  make resume-default-pt"
 	@echo "  make resume-job-pt"
-	@echo "  make resume-job-pt JOB=resume/jobs/nortal.txt"
-	@echo "  make resume-job-en JOB=resume/jobs/nortal.txt"
+	@echo "  make resume-job-pt JOB=resume/jobs/vaga.txt"
+	@echo "  make resume-job-en JOB=resume/jobs/vaga.txt"
 	@echo "  make publish-default"
 	@echo "  make test"
+	@echo "  make clean"
 
 test:
 	python3 -m unittest discover -s resume/tests -t . -v

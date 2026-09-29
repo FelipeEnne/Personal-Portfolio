@@ -116,8 +116,8 @@ assets/doc/Currículo.pdf
 ```
 
 Generation never overwrites public PDFs. `publish_default.py` rejects
-job-specific sources and validates the approved default PDFs before an atomic
-replacement.
+job-specific sources and validates the approved default PDFs with Poppler
+`pdfinfo` (two-page A4 checks) before an atomic replacement.
 
 ## 6. Job-specific resume pipeline
 
@@ -209,7 +209,7 @@ make test
 make portfolio
 make resume-job-pt
 make resume-job-en
-make resume-job-pt JOB=resume/jobs/nortal.txt
+make resume-job-pt JOB=resume/jobs/vaga.txt
 make resume-default-pt
 make resume-default-en
 make publish-default

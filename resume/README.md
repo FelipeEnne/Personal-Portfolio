@@ -46,7 +46,7 @@ From the repository root, use the Makefile for the usual operations:
 ```bash
 make resume-job-pt
 make resume-job-en
-make resume-job-pt JOB=resume/jobs/nortal.txt
+make resume-job-pt JOB=resume/jobs/vaga.txt
 
 make resume-default-pt
 make resume-default-en
