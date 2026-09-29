@@ -1269,3 +1269,70 @@ profile.
 
 Job-specific resumes are temporary tailored views of the same canonical career
 history and must remain separate from public portfolio publication.
+
+---
+
+# Code Style
+
+* Functions: 4-20 lines. Split if longer.
+* Files: under 500 lines. Split by responsibility.
+* One thing per function, one responsibility per module (SRP).
+* Names: specific and unique. Avoid `data`, `handler`, `Manager`.
+  Prefer names that return fewer than 5 grep hits in the codebase.
+* Types: explicit. No `any`, no `Dict`, no untyped functions.
+* No code duplication. Extract shared logic into a function or module.
+* Early returns over nested ifs. Max 2 levels of indentation.
+* Exception messages must include the offending value and expected shape.
+
+---
+
+# Comments
+
+* Keep your own comments. Don't strip them on refactor — they carry
+  intent and provenance.
+* Write WHY, not WHAT. Skip `# increment counter` above `i += 1`.
+* Docstrings on public functions: intent plus one usage example.
+* Reference issue numbers or commit SHAs when a line exists because
+  of a specific bug or upstream constraint.
+
+---
+
+# Tests
+
+* Tests run with a single command: `make test`
+  (`python3 -m unittest discover -s resume/tests -v`).
+* Every new function gets a test. Bug fixes get a regression test.
+* Mock external I/O (API, DB, filesystem) with named fake classes,
+  not inline stubs.
+* Tests must be F.I.R.S.T: fast, independent, repeatable,
+  self-validating, timely.
+
+---
+
+# Dependencies
+
+* Inject dependencies through constructor or parameter, not global import.
+* Wrap third-party libraries behind a thin interface owned by this project.
+
+---
+
+# Structure
+
+* Follow the framework's convention when one applies.
+* Prefer small focused modules over god files.
+* Predictable paths: `career/`, `resume/scripts/`, `resume/tests/`,
+  `portfolio/scripts/`, `generated/`.
+
+---
+
+# Formatting
+
+* Use the language default formatter. This repository is Python, so format
+  with `black`. Don't discuss style beyond that.
+
+---
+
+# Logging
+
+* Structured JSON when logging for debugging or observability.
+* Plain text only for user-facing CLI output.
