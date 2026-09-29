@@ -465,6 +465,96 @@ projects:
   # They do not need to appear in the default portfolio.
   # ============================================================
 
+  - id: interview-forge
+    name: "Interview Forge"
+    type: "Personal Project"
+    status: "Active"
+    featured: false
+
+    description:
+      en: >
+        Personal web app for technical interview preparation with active
+        recall, fixed-interval review, timed quizzes, and Node.js coding
+        challenges, without accounts or a backend.
+
+      pt: >
+        Aplicação web pessoal para preparação de entrevistas técnicas, com
+        active recall, revisão em intervalos fixos, quizzes cronometrados e
+        desafios de código em Node.js, sem contas ou backend.
+
+    technologies:
+      - Next.js
+      - React
+      - TypeScript
+      - CSS Modules
+      - Vitest
+      - Testing Library
+      - ESLint
+      - GitHub Actions
+
+    concepts:
+      - Active Recall
+      - Fixed-interval Review
+      - Client-side Persistence
+      - Internationalization
+      - Automated Testing
+      - CI/CD
+
+    highlights:
+      en:
+        - >
+          Built a bilingual Next.js and TypeScript app for technical interview
+          practice, with active recall, timed quizzes, and Node.js coding
+          challenges stored only in the browser.
+
+        - >
+          Kept study, quiz, and challenge engines shared across Node.js,
+          React, and Angular topics, while each topic owns its own question
+          and challenge content.
+
+        - >
+          Scheduled reviews on fixed intervals from Again, Hard, Good, and
+          Easy ratings, and kept quiz scores separate from recall progress.
+
+        - >
+          Added tests for scheduling, quiz flow, LocalStorage, bilingual
+          content, and solution reveal with Vitest and Testing Library, and
+          run the same checks in GitHub Actions.
+
+      pt:
+        - >
+          Desenvolvi uma aplicação bilíngue em Next.js e TypeScript para
+          prática de entrevistas técnicas, com active recall, quizzes
+          cronometrados e desafios de código em Node.js, com dados apenas no
+          navegador.
+
+        - >
+          Mantive os motores de estudo, quiz e desafios compartilhados entre
+          os tópicos Node.js, React e Angular, com o conteúdo de perguntas e
+          desafios próprio de cada tópico.
+
+        - >
+          Agendei revisões em intervalos fixos a partir das avaliações Again,
+          Hard, Good e Easy, e mantive a pontuação dos quizzes separada do
+          progresso de recall.
+
+        - >
+          Adicionei testes de agendamento, fluxo de quiz, LocalStorage,
+          conteúdo bilíngue e revelação de solução com Vitest e Testing
+          Library, executados também no GitHub Actions.
+
+    links:
+      github: "https://github.com/FelipeEnne/interview-forge"
+      demo: null
+
+    skill_evidence:
+      professional: false
+      project_based: true
+
+    sources:
+      - github
+
+
   - id: personal-portfolio
     name: "Personal Portfolio"
     type: "Personal Project"
