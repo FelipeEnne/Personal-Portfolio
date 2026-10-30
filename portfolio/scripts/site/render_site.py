@@ -46,6 +46,7 @@ STYLESHEET_PATH = "assets/css/styles.css"
 UI = {
     "en": {
         "projects": "Projects",
+        "certifications": "Certifications",
         "contact": "Contact",
         "contact_me": "Contact me!",
         "language": "Language",
@@ -61,6 +62,7 @@ UI = {
     },
     "pt": {
         "projects": "Projetos",
+        "certifications": "Certificações",
         "contact": "Contato",
         "contact_me": "Fale comigo!",
         "language": "Idioma",
@@ -240,6 +242,7 @@ def page_model(context: dict[str, Any], language: str) -> dict[str, Any]:
         "resume_href": f"{asset_prefix}{require_string(context.get('public_resume'), 'public_resume')}",
         "skills": require_list(context.get("skills"), "skills"),
         "education": require_list(context.get("education"), "education"),
+        "certifications": require_list(context.get("certifications"), "certifications"),
         "projects": projects,
         "build_year": datetime.now().year,
     }

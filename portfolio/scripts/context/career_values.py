@@ -24,6 +24,7 @@ CANONICAL_FILES = {
     "profile": "profile.yaml",
     "education": "education.yaml",
     "projects": "projects.yaml",
+    "certifications": "certifications.yaml",
 }
 
 

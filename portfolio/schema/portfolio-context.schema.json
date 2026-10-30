@@ -10,6 +10,7 @@
     "profile",
     "skills",
     "education",
+    "certifications",
     "projects",
     "public_resume"
   ],
@@ -29,6 +30,10 @@
     "education": {
       "type": "array",
       "items": {"$ref": "#/$defs/education"}
+    },
+    "certifications": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/certification"}
     },
     "projects": {
       "type": "array",
@@ -129,6 +134,21 @@
         "location": {"$ref": "#/$defs/nullableString"},
         "description": {"type": "string", "minLength": 1},
         "topics": {"$ref": "#/$defs/stringList"}
+      }
+    },
+    "certification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "issuer", "level", "issue_date", "expiration_date", "credential_id", "credential_url"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "name": {"type": "string", "minLength": 1},
+        "issuer": {"type": "string", "minLength": 1},
+        "level": {"$ref": "#/$defs/nullableString"},
+        "issue_date": {"$ref": "#/$defs/nullableString"},
+        "expiration_date": {"$ref": "#/$defs/nullableString"},
+        "credential_id": {"$ref": "#/$defs/nullableString"},
+        "credential_url": {"$ref": "#/$defs/nullableString"}
       }
     },
     "projectLinks": {

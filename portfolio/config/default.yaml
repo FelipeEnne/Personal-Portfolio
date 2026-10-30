@@ -17,6 +17,10 @@ default_portfolio:
       - React
       - PostgreSQL
       - MongoDB
+      - Amazon Web Services (AWS)
+      - Cloud Computing
+      - Cloud Platforms
+      - Cloud Services
       - Salesforce
       - Docker
       - Git
@@ -27,6 +31,10 @@ default_portfolio:
     include:
       - usp-masters
       - microverse-full-stack
+
+  certifications:
+    include:
+      - aws-certified-cloud-practitioner-clf-c02
 
   projects:
     include:

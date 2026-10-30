@@ -123,3 +123,30 @@ certifications:
       note: >
         Certification is listed on LinkedIn, but the exported profile
         does not provide an issue date or credential URL.
+
+  - id: aws-certified-cloud-practitioner-clf-c02
+    name: "AWS Certified Cloud Practitioner"
+    issuer: "Amazon Web Services (AWS)"
+    category: "Cloud Computing"
+
+    skills:
+      - Amazon Web Services (AWS)
+      - Cloud Computing
+      - Cloud Platforms
+      - Cloud Services
+
+    level: "Foundational"
+
+    issue_date: "2026-10"
+    expiration_date: "2029-10"
+    credential_id: "dbea6b29-6847-4940-8796-37b74c594a32"
+    credential_url: "https://www.credly.com/badges/dbea6b29-6847-4940-8796-37b74c594a32"
+
+    featured: true
+    resume_eligible: true
+
+    source_notes:
+      source: "User-provided"
+      note: >
+        LinkedIn lists the CLF-C02 certification as issued in October 2026 and
+        expiring in October 2029. The user supplied the credential ID and Credly URL.

@@ -62,6 +62,14 @@
               ]</p>
             </section>
             {% endif %}
+            {% if certifications %}
+            <section>
+              <h1 class="input-terminal-body">&gt; {{ terminal_identifier }}.certifications</h1>
+              <p class="return-terminal-body">
+                {% for item in certifications %}<span data-certification-id="{{ item.id }}">{% if item.credential_url %}<a href="{{ item.credential_url }}" target="_blank" rel="noopener noreferrer">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %} — {{ item.issuer }}{% if item.issue_date %} · {{ item.issue_date }}{% endif %}{% if item.expiration_date %} – {{ item.expiration_date }}{% endif %}{% if item.credential_id %} · ID: {{ item.credential_id }}{% endif %}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+              </p>
+            </section>
+            {% endif %}
             <section>
               <h1 class="input-terminal-body">&gt; {{ terminal_identifier }}.resume</h1>
               <p class="return-terminal-body">"<a id="resume-link" href="{{ resume_href }}" target="_blank" rel="noopener noreferrer">{{ ui.resume_label }}</a>"</p>

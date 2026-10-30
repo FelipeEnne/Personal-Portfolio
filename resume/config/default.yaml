@@ -14,7 +14,7 @@ default_resume:
     max_highlights:
       freelance: 2
       stays: 3
-      edsx: 2
+      edsx: 1
       embraer: 2
       kuadro: 2
       usp-teaching-assistant: 1
@@ -36,9 +36,14 @@ default_resume:
     max_highlights_per_project: 2
 
     max_highlights_by_language:
+      en:
+        salesforce-data360-customer-intelligence: 1
+        github-activity-lakehouse: 1
+        audiobook-production-automation: 1
       pt:
         salesforce-data360-customer-intelligence: 1
         github-activity-lakehouse: 1
+        audiobook-production-automation: 1
 
   skills:
     include_groups:
@@ -46,6 +51,7 @@ default_resume:
       - backend
       - frontend
       - databases
+      - cloud
       - data_engineering
       - data_visualization
       - testing

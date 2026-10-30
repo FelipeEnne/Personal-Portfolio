@@ -160,6 +160,41 @@ def build_education(
     ]
 
 
+def certification_entry(record: dict[str, object], index: int) -> dict[str, object]:
+    path = f"selected certifications[{index}]"
+    return {
+        "id": require_string(record.get("id"), f"{path}.id"),
+        "name": require_string(record.get("name"), f"{path}.name"),
+        "issuer": require_string(record.get("issuer"), f"{path}.issuer"),
+        "level": optional_string(record.get("level"), f"{path}.level"),
+        "issue_date": optional_string(record.get("issue_date"), f"{path}.issue_date"),
+        "expiration_date": optional_string(
+            record.get("expiration_date"), f"{path}.expiration_date"
+        ),
+        "credential_id": optional_string(
+            record.get("credential_id"), f"{path}.credential_id"
+        ),
+        "credential_url": optional_string(
+            record.get("credential_url"), f"{path}.credential_url"
+        ),
+    }
+
+
+def build_certifications(
+    canonical_certifications: dict[str, object], policy_value: object
+) -> list[dict[str, object]]:
+    records = records_by_id(
+        canonical_certifications.get("certifications"), "certifications.yaml.certifications"
+    )
+    policy = require_mapping(policy_value, "default_portfolio.certifications")
+    selected = select_records(
+        records, policy.get("include"), "default_portfolio.certifications.include"
+    )
+    return [
+        certification_entry(record, index) for index, record in enumerate(selected)
+    ]
+
+
 def build_public_resume(policy_value: object, language: str) -> str:
     policy = require_mapping(policy_value, "default_portfolio.public_resume")
     path = require_string(policy.get(language), f"default_portfolio.public_resume.{language}")
@@ -195,6 +230,9 @@ def build_context(
         "profile": build_profile(canonical["profile"], policy.get("profile"), language),
         "skills": build_skills(canonical["profile"], policy.get("skills")),
         "education": build_education(canonical["education"], policy.get("education"), language),
+        "certifications": build_certifications(
+            canonical["certifications"], policy.get("certifications")
+        ),
         "projects": build_projects(
             canonical["projects"], policy.get("projects"), language, warnings
         ),

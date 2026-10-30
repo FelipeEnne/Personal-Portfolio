@@ -57,6 +57,12 @@ skills:
     - PostgreSQL
     - MongoDB
 
+  cloud:
+    - Amazon Web Services (AWS)
+    - Cloud Computing
+    - Cloud Platforms
+    - Cloud Services
+
   data_engineering:
     - Apache Spark
     - PySpark
