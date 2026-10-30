@@ -1,0 +1,51 @@
+resume_profile:
+  id: backend
+  title:
+    en: Backend Developer
+    pt: Desenvolvedor Backend
+  summary:
+    en: >
+      Backend-focused Full Stack Developer with professional experience
+      building APIs, internal tools, and third-party integrations, and
+      supporting production systems. Professional work includes Node.js,
+      TypeScript, MongoDB, Salesforce, and payment platforms; personal projects
+      extend this experience to Python and FastAPI.
+    pt: >
+      Desenvolvedor Full Stack com foco em backend e experiência profissional
+      na construção de APIs, ferramentas internas, integrações com serviços
+      externos e suporte a sistemas em produção. A experiência profissional
+      inclui Node.js, TypeScript, MongoDB, Salesforce e plataformas de
+      pagamento; projetos pessoais também utilizam Python e FastAPI.
+
+default_resume:
+  experiences:
+    include: [freelance, stays, kuadro, edsx]
+    exclude: [embraer, usp-teaching-assistant, fatec-intern]
+    max_highlights:
+      freelance: 2
+      stays: 3
+      kuadro: 2
+      edsx: 1
+  education:
+    include: [microverse-full-stack, usp-masters]
+    exclude: [fatec-logistics]
+  projects:
+    include:
+      - audiobook-production-automation
+      - salesforce-data360-customer-intelligence
+      - wikipedia-live-analytics
+    max_highlights_per_project: 2
+    max_highlights_by_language:
+      en:
+        audiobook-production-automation: 1
+        salesforce-data360-customer-intelligence: 1
+        wikipedia-live-analytics: 1
+      pt:
+        audiobook-production-automation: 1
+        salesforce-data360-customer-intelligence: 1
+        wikipedia-live-analytics: 1
+  skills:
+    include_groups: [languages, backend, databases, cloud, integrations, devops, testing]
+    exclude_groups: [code_quality, concepts]
+  certifications:
+    include_resume_eligible_only: true

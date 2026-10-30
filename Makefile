@@ -1,12 +1,16 @@
-.PHONY: help test portfolio resume-default-en resume-default-pt resume-job-en resume-job-pt publish-default clean
+.PHONY: help test portfolio resume-default-en resume-default-pt resume-profiles resume-profile resume-job-en resume-job-pt publish-default clean
 
 JOB ?= resume/jobs/vaga.txt
+PROFILE ?=
+RESUME_LANG ?= en
 
 help:
 	@echo "Available targets:"
 	@echo "  make portfolio"
 	@echo "  make resume-default-en"
 	@echo "  make resume-default-pt"
+	@echo "  make resume-profiles"
+	@echo "  make resume-profile PROFILE=backend RESUME_LANG=pt"
 	@echo "  make resume-job-pt"
 	@echo "  make resume-job-pt JOB=resume/jobs/vaga.txt"
 	@echo "  make resume-job-en JOB=resume/jobs/vaga.txt"
@@ -32,6 +36,17 @@ resume-default-pt:
 	python3 resume/scripts/context/build_context.py --lang pt
 	python3 resume/scripts/docx/render_docx.py --lang pt
 	python3 resume/scripts/pdf/render_pdf.py --lang pt
+
+resume-profile:
+	@test -n "$(PROFILE)" || (echo "Set PROFILE to a configured resume profile"; exit 2)
+	python3 resume/scripts/profiles/generate_profile.py --profile "$(PROFILE)" --lang "$(RESUME_LANG)"
+
+resume-profiles:
+	@set -e; for profile in full-stack frontend backend data-engineer; do \
+		for language in en pt; do \
+			python3 resume/scripts/profiles/generate_profile.py --profile "$$profile" --lang "$$language"; \
+		done; \
+	done
 
 resume-job-en:
 	python3 resume/scripts/job/build_job_resume.py \

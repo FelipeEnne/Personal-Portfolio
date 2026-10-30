@@ -1,0 +1,65 @@
+resume_profile:
+  id: full-stack
+  title:
+    en: Full Stack Developer
+    pt: Desenvolvedor Full Stack
+  summary:
+    en: >
+      Full Stack Developer with 7+ years of experience building web
+      applications, REST APIs, internal tools, automations, and integrations
+      using JavaScript, TypeScript, Node.js, React, Python, PostgreSQL,
+      MongoDB, and Salesforce. Experienced in production support, payment
+      flows, log analysis, process automation, and freelance delivery through
+      Workana and independent projects.
+    pt: >
+      Desenvolvedor Full Stack com mais de 7 anos de experiência no
+      desenvolvimento de aplicações web, APIs REST, ferramentas internas,
+      automações e integrações usando JavaScript, TypeScript, Node.js, React,
+      Python, PostgreSQL, MongoDB e Salesforce. Experiência em suporte à
+      produção, fluxos de pagamento, análise de logs, automação de processos e
+      entregas como freelancer pela Workana e em projetos independentes.
+
+default_resume:
+  experiences:
+    include: [freelance, stays, edsx, embraer, kuadro, usp-teaching-assistant]
+    exclude: [fatec-intern]
+    max_highlights:
+      freelance: 2
+      stays: 3
+      edsx: 1
+      embraer: 2
+      kuadro: 2
+      usp-teaching-assistant: 1
+  education:
+    include: [microverse-full-stack, usp-masters]
+    exclude: [fatec-logistics]
+  projects:
+    include:
+      - salesforce-data360-customer-intelligence
+      - github-activity-lakehouse
+      - audiobook-production-automation
+    max_highlights_per_project: 2
+    max_highlights_by_language:
+      en:
+        salesforce-data360-customer-intelligence: 1
+        github-activity-lakehouse: 1
+        audiobook-production-automation: 1
+      pt:
+        salesforce-data360-customer-intelligence: 1
+        github-activity-lakehouse: 1
+        audiobook-production-automation: 1
+  skills:
+    include_groups:
+      - languages
+      - backend
+      - frontend
+      - databases
+      - cloud
+      - data_engineering
+      - data_visualization
+      - testing
+      - devops
+      - integrations
+    exclude_groups: [code_quality, concepts]
+  certifications:
+    include_resume_eligible_only: true

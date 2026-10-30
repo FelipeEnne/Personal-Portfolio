@@ -1,0 +1,46 @@
+resume_profile:
+  id: frontend
+  title:
+    en: Frontend Developer
+    pt: Desenvolvedor Frontend
+  summary:
+    en: >
+      Frontend-focused Full Stack Developer with professional experience
+      building and maintaining React web applications and internal tools.
+      Recent projects showcase Next.js, TypeScript, responsive web experiences,
+      service workers, and automated frontend testing.
+    pt: >
+      Desenvolvedor Full Stack com foco em frontend e experiência profissional
+      na construção e manutenção de aplicações web e ferramentas internas com
+      React. Projetos recentes destacam Next.js, TypeScript, interfaces
+      responsivas, service workers e testes automatizados de frontend.
+
+default_resume:
+  experiences:
+    include: [freelance, stays, kuadro, edsx]
+    exclude: [embraer, usp-teaching-assistant, fatec-intern]
+    max_highlights:
+      freelance: 2
+      stays: 2
+      kuadro: 2
+      edsx: 1
+  education:
+    include: [microverse-full-stack, usp-masters]
+    exclude: [fatec-logistics]
+  projects:
+    include: [interview-forge, pwa-push-notifications, next-questions]
+    max_highlights_per_project: 2
+    max_highlights_by_language:
+      en:
+        interview-forge: 1
+        pwa-push-notifications: 1
+        next-questions: 1
+      pt:
+        interview-forge: 1
+        pwa-push-notifications: 1
+        next-questions: 1
+  skills:
+    include_groups: [languages, frontend, backend, testing, databases]
+    exclude_groups: [code_quality, concepts]
+  certifications:
+    include_resume_eligible_only: true

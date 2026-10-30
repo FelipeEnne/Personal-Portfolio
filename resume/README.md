@@ -50,6 +50,8 @@ make resume-job-pt JOB=resume/jobs/vaga.txt
 
 make resume-default-pt
 make resume-default-en
+make resume-profiles
+make resume-profile PROFILE=data-engineer RESUME_LANG=en
 
 make publish-default
 ```
@@ -62,6 +64,14 @@ The `resume-default-*` targets generate only the general resume files under
 `generated/resumes/default/`. They do **not** publish to `assets/doc/`.
 Public replacement remains an explicit, separate operation through
 `resume/scripts/publish/publish_default.py` after human review.
+
+The four bilingual focus profiles are configured in `resume/config/profiles/`.
+`make resume-profiles` generates Full Stack, Frontend, Backend, and Data
+Engineer contexts, DOCX files, and PDFs under
+`generated/resumes/profiles/<profile>/`. Use
+`make resume-profile PROFILE=<slug> RESUME_LANG=<en|pt>` to generate one.
+Profiles reuse the canonical career data and never publish or replace the
+general public resumes.
 
 The `publish-default` target is a convenience wrapper for that script. It has
 no generation prerequisites and never passes `--yes`, so the interactive `YES`

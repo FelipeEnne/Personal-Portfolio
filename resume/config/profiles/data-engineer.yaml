@@ -1,0 +1,57 @@
+resume_profile:
+  id: data-engineer
+  title:
+    en: Data Engineer
+    pt: Engenheiro de Dados
+  summary:
+    en: >
+      Full Stack Developer with professional data analysis experience at
+      Embraer and hands-on data engineering projects. Built analytics pipelines
+      and lakehouse workflows with Python, Spark, Delta Lake, and Databricks,
+      alongside operational dashboards and data quality checks.
+    pt: >
+      Desenvolvedor Full Stack com experiência profissional em análise de
+      dados na Embraer e prática em projetos de engenharia de dados. Desenvolvi
+      pipelines analíticos e fluxos de lakehouse com Python, Spark, Delta Lake
+      e Databricks, além de dashboards operacionais e verificações de qualidade
+      dos dados.
+
+default_resume:
+  experiences:
+    include: [stays, embraer, freelance]
+    exclude: [edsx, kuadro, usp-teaching-assistant, fatec-intern]
+    max_highlights:
+      stays: 2
+      embraer: 2
+      freelance: 1
+  education:
+    include: [usp-masters, microverse-full-stack]
+    exclude: [fatec-logistics]
+  projects:
+    include:
+      - wikipedia-live-analytics
+      - github-activity-lakehouse
+      - salesforce-data360-customer-intelligence
+    max_highlights_per_project: 2
+    max_highlights_by_language:
+      en:
+        wikipedia-live-analytics: 1
+        github-activity-lakehouse: 1
+        salesforce-data360-customer-intelligence: 1
+      pt:
+        wikipedia-live-analytics: 1
+        github-activity-lakehouse: 1
+        salesforce-data360-customer-intelligence: 1
+  skills:
+    include_groups:
+      - languages
+      - backend
+      - databases
+      - cloud
+      - data_engineering
+      - data_visualization
+      - testing
+      - devops
+    exclude_groups: [code_quality, concepts]
+  certifications:
+    include_resume_eligible_only: true
