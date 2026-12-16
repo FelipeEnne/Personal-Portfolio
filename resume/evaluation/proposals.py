@@ -2,17 +2,14 @@
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Literal, cast
 
-from jsonschema import Draft202012Validator, RefResolver
-
 from resume.evaluation.checks.extraction import Extraction
+from resume.evaluation.contracts import ContractError, validate_contract
 from resume.evaluation.evidence_resolver import (
     CanonicalSnapshot,
     EvidenceResolutionError,
@@ -27,7 +24,6 @@ from resume.evaluation.proposal_targets import (
 from resume.evaluation.scoring import load_rubric
 
 
-_SCHEMA_DIR = Path(__file__).parent / "schemas"
 _SPECIALISTS = {"ats", "recruiter", "technical", "job_match", "evidence"}
 _CORRECTIONS = {"remove", "replace", "clarify", "request_review"}
 _PROHIBITED_TEXT = re.compile(
@@ -49,13 +45,6 @@ _PREDICTION = re.compile(
 )
 FingerprintKey = tuple[str, str | None]
 FingerprintIndex = dict[FingerprintKey, str]
-
-
-class _LocalSchemaResolver(RefResolver):
-    """Prevent reference resolution from loading any external schema."""
-
-    def resolve_remote(self, uri: str) -> object:
-        raise ProposalValidationError("Expected a locally registered evaluation schema reference.")
 
 
 @dataclass(frozen=True)
@@ -84,22 +73,10 @@ class _Run:
 
 
 def _validate_report(report: object) -> dict[str, object]:
-    schemas = [
-        json.loads((_SCHEMA_DIR / name).read_text(encoding="utf-8"))
-        for name in (
-            "evaluation-request.schema.json", "agent-result.schema.json",
-            "evaluation-report.schema.json",
-        )
-    ]
-    contract = schemas[-1]
-    resolver = _LocalSchemaResolver.from_schema(
-        contract, store={schema["$id"]: schema for schema in schemas},
-    )
-    error = next(Draft202012Validator(contract, resolver=resolver).iter_errors(report), None)
-    if error is not None:
-        raise ProposalValidationError(
-            f"Invalid evaluation report at {error.json_path!r}; expected the evaluation report schema."
-        )
+    try:
+        validate_contract("evaluation-report", report)
+    except ContractError as error:
+        raise ProposalValidationError(str(error)) from None
     return cast(dict[str, object], report)
 
 

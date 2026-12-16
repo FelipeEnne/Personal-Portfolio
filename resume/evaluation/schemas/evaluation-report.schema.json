@@ -21,7 +21,8 @@
     },
     "canonical_revision": {"$ref": "#/$defs/sha256"},
     "rubric_version": {"type": "string", "minLength": 1},
-    "execution_mode": {"enum": ["subagents", "single_session"]},
+    "execution_mode": {"enum": ["deterministic", "subagents", "single_session", "mixed"]},
+    "execution_strategy": {"enum": ["quick", "standard", "deep"]},
     "agent_states": {
       "type": "array",
       "uniqueItems": true,
@@ -34,7 +35,11 @@
     },
     "proposed_changes": {"type": "array", "items": {"$ref": "#/$defs/proposal"}},
     "limitations": {"$ref": "agent-result.schema.json#/$defs/limitations"},
-    "scoring": {"$ref": "#/$defs/scoring"}
+    "scoring": {"$ref": "#/$defs/scoring"},
+    "consolidation": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/consolidation"}
+    }
   },
   "if": {"properties": {"mode": {"const": "comparative"}}},
   "then": {
@@ -50,6 +55,20 @@
     }}}
   },
   "$defs": {
+    "consolidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_id", "strengths", "weaknesses", "duplicates", "disagreements", "proposal_ids"],
+      "properties": {
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "strengths": {"$ref": "#/$defs/uniqueIds"},
+        "weaknesses": {"$ref": "#/$defs/uniqueIds"},
+        "duplicates": {"type": "array", "items": {"$ref": "#/$defs/findingGroup"}},
+        "disagreements": {"type": "array", "items": {"$ref": "#/$defs/findingGroup"}},
+        "proposal_ids": {"$ref": "#/$defs/uniqueIds"}
+      }
+    },
+    "findingGroup": {"$ref": "#/$defs/uniqueIds", "minItems": 2},
     "percentage": {"type": "number", "minimum": 0, "maximum": 100},
     "nullableScore": {"anyOf": [{"$ref": "#/$defs/percentage"}, {"type": "null"}]},
     "scoreDelta": {"type": "number", "minimum": -100, "maximum": 100},
@@ -172,7 +191,10 @@
       "properties": {
         "agent_role": {"$ref": "agent-result.schema.json#/$defs/agentRole"},
         "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
-        "status": {"$ref": "agent-result.schema.json#/$defs/executionStatus"}
+        "status": {"$ref": "agent-result.schema.json#/$defs/executionStatus"},
+        "attempts": {"type": "integer", "minimum": 0},
+        "execution_mode": {"enum": ["subagents", "single_session", "mixed"]},
+        "reason": {"type": "string", "minLength": 1}
       }
     },
     "observation": {

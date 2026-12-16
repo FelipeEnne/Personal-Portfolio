@@ -19,6 +19,8 @@ from zipfile import BadZipFile, ZipFile
 
 from jsonschema import Draft202012Validator
 
+from resume.evaluation.checks.poppler_bytes import PopplerBytes
+from resume.evaluation.contracts import parse_json
 from resume.evaluation.scoring import ScoreStatus
 from resume.scripts.docx.markup import WORD_NS, qn
 from resume.scripts.job.build_job_context import BASE_SCHEMA_PATH
@@ -116,7 +118,7 @@ def _fingerprint(kind: InputKind, payload: bytes) -> Fingerprint:
 
 
 def _context(payload: bytes, fingerprint: Fingerprint) -> Extraction:
-    context = json.loads(payload.decode("utf-8-sig"))
+    context = parse_json(payload.decode("utf-8-sig"))
     schema = json.loads(BASE_SCHEMA_PATH.read_text(encoding="utf-8"))
     error = next(Draft202012Validator(schema).iter_errors(context), None)
     if error is not None:
@@ -196,7 +198,7 @@ def _text_result(
                       pages=pages, limitations=limitations)
 
 
-def _pdf_pages(path: Path, tools: PopplerTools) -> tuple[PageCount, tuple[str, ...]]:
+def _pdf_pages(path: Path, tools: PopplerTools | PopplerBytes) -> tuple[PageCount, tuple[str, ...]]:
     try:
         output = tools.run("pdfinfo", str(path))
         if output is None:
@@ -209,7 +211,7 @@ def _pdf_pages(path: Path, tools: PopplerTools) -> tuple[PageCount, tuple[str, .
         return PageCount("failed"), ("PDF page count could not be read.",)
 
 
-def _pdf_snapshot(path: Path, tools: PopplerTools, fingerprint: Fingerprint) -> Extraction:
+def _pdf_snapshot(path: Path, tools: PopplerTools | PopplerBytes, fingerprint: Fingerprint) -> Extraction:
     pages, limitations = _pdf_pages(path, tools)
     try:
         text = tools.run("pdftotext", "-enc", "UTF-8", str(path), "-")
@@ -252,14 +254,17 @@ _LIMITS: dict[InputKind, int] = {
 }
 
 
-def extract_input(
-    path: Path, kind: InputKind, *, tools: PopplerTools | None = None,
+def _extract_safely(
+    payload: bytes, kind: InputKind, tools: PopplerTools | None, *, in_memory: bool,
 ) -> Extraction:
-    """Read one local input, for example extract_input(Path('resume.pdf'), 'pdf')."""
-    fingerprint = None
+    fingerprint = _fingerprint(kind, payload)
     try:
-        payload = _read_local(path, _LIMITS[kind])
-        fingerprint = _fingerprint(kind, payload)
+        if len(payload) > _LIMITS[kind]:
+            raise _ExtractionError(f"{kind} input exceeds the extraction limit.")
+        if in_memory and kind == "pdf":
+            if not payload.startswith(b"%PDF-"):
+                raise _ExtractionError("PDF signature is missing; expected a PDF document.")
+            return _pdf_snapshot(Path("-"), PopplerBytes(payload), fingerprint)
         return _extract_payload(kind, payload, fingerprint, tools)
     except _ExtractionError as error:
         limitation = str(error)
@@ -267,3 +272,19 @@ def extract_input(
         limitation = f"Could not read {kind} input; expected a readable, well-formed document."
     pages = PageCount("failed" if kind == "pdf" else "not_applicable")
     return Extraction(kind, "failed", fingerprint=fingerprint, pages=pages, limitations=(limitation,))
+
+
+def extract_snapshot(payload: bytes, kind: InputKind) -> Extraction:
+    """Parse already-approved bytes, for example extract_snapshot(payload, 'context')."""
+    return _extract_safely(payload, kind, None, in_memory=True)
+
+
+def extract_input(
+    path: Path, kind: InputKind, *, tools: PopplerTools | None = None,
+) -> Extraction:
+    """Read one local input, for example extract_input(Path('resume.pdf'), 'pdf')."""
+    try:
+        return _extract_safely(_read_local(path, _LIMITS[kind]), kind, tools, in_memory=False)
+    except (OSError, _ExtractionError):
+        pages = PageCount("failed" if kind == "pdf" else "not_applicable")
+        return Extraction(kind, "failed", pages=pages, limitations=("Expected a readable regular file within extraction limits.",))

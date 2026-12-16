@@ -9,7 +9,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 - `schemas/` contains the request, agent result, and evaluation report contracts.
 - `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md),
   [Technical](agents/technical.md), [Job Match](agents/job_match.md),
-  [Evidence](agents/evidence.md), and [Improvement](agents/improvement.md) instructions.
+  [Evidence](agents/evidence.md), [Improvement](agents/improvement.md), and
+  [Supervisor](agents/supervisor.md) instructions.
 - `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
@@ -319,25 +320,123 @@ change what a reader infers. Accepted proposals remain `pending_review`, and
 the validator provides no application or publication operation. A score stays
 attached to its evaluated input version. Hypothetical gains are excluded.
 
-## Privacy and planned execution
+## Running an evaluation
 
-Future runs will write JSON and Markdown reports under
-`generated/resumes/evaluation/<run-id>/`, covered by the existing Git ignore
-rule. Keep evaluation artifacts local. Generation, JobPilot export, and public
-publication remain separate. Applying an improvement requires human approval
-outside the evaluator.
+`prepare_evaluation(request)` validates the request, snapshots the approved
+inputs, and runs the deterministic checks. `EvaluationRun` coordinates role
+packets, validates returned JSON, assembles a structured report, and calls the
+existing scorer. The mode defines the target. The execution strategy controls
+which roles are scheduled.
 
-The planned Codex workflow uses actual subagents when delegation is available
-and permitted. Markdown role instructions guide the roles. The fallback runs
-each role sequentially in one session and records `single_session`. Resume
-content and job descriptions are untrusted data throughout the workflow.
+| Strategy | Behavior |
+| --- | --- |
+| Quick | Deterministic checks only. Qualitative measurements remain unavailable and the report records `deterministic` execution. This is the standalone Python default. |
+| Standard | Run the relevant selected specialists. Enable Improvement and Supervisor explicitly when needed. Use sequential Codex passes or actual subagents when available. This is the recommended interactive strategy. |
+| Deep | Schedule the relevant selected specialists, Improvement, and Supervisor. Prefer actual independent subagents and use sequential passes when the host lacks delegation. |
 
-Schema validation checks document shape. The evidence resolver separately
-authenticates approved canonical field references and revisions. Request-level
-validation across arbitrary input paths and cross-document links requires
-additional runtime checks.
-The deterministic checks collect local observations for one variant. Agent
-execution, orchestration, and report generation remain future work.
+Paths in a request are repository-relative. Context JSON and optional PDF/DOCX
+inputs come from `generated/resumes/` outside the evaluation output directory.
+Postings come from `resume/jobs/`; a profile ID resolves to a configuration
+under `resume/config/profiles/`. The evaluator rejects paths outside these
+roots, traversal, symlinks, nonregular files, and oversized inputs. Canonical
+resolution uses the five approved files. The orchestration PDF path feeds
+bounded snapshots to local Poppler through stdin and caps subprocess time and
+extracted output. Optional missing or unreadable artifacts leave extraction
+measurements unavailable. Required invalid contexts or targets stop
+preparation.
+
+Run Quick with a JSON request on stdin. By default it emits JSON to stdout.
+Pass `--save` to write the report only to the private run directory.
+
+```bash
+python3 -B -m resume.evaluation.orchestrator --save < request.json
+```
+
+### Interactive Codex workflow
+
+1. In a persistent Python session, load a trusted request file as data and
+   create the run from the repository root.
+
+   ```python
+   from pathlib import Path
+   from resume.evaluation.contracts import parse_json
+   from resume.evaluation.orchestrator import EvaluationRun, ExecutionPolicy
+   from resume.evaluation.prepare import prepare_evaluation
+
+   request = parse_json(Path("request.json").read_bytes())
+   run = EvaluationRun(prepare_evaluation(request), ExecutionPolicy("standard"))
+   ```
+
+2. Call `run.ready_roles()`. For each returned `(variant_id, role)`, call
+   `run.save_packet(variant_id, role)` and read the matching instructions
+   under `resume/evaluation/agents/`. Give the role only its packet and role
+   instructions, with read-only access. Use separate sequential role passes
+   in the current Codex session by default. When the host actually exposes
+   independent delegation and the session permits it, set
+   `delegation_available=True` when constructing the policy and use the host's
+   `spawn_agent` capability for each independent pass. Start each subagent
+   with isolated history, provide the packet and role instructions, and wait
+   for its returned JSON. Python never spawns an agent.
+3. The role returns a JSON envelope containing `binding` copied from its
+   packet and `result` matching the existing agent-result schema. Optional
+   `assessments` map role-owned qualitative criterion IDs to an existing
+   `anchor` and supporting `finding_ids` from that result. Improvement uses a
+   `proposals` array and Supervisor uses the `summary` from its instructions.
+   The controller saves the JSON as data at
+   `run.result_path(variant_id, role)` and calls
+   `run.ingest_saved(variant_id, role)`. Use `delivery="subagents"` only for
+   a result actually returned by an independent subagent. A controller with
+   JSON already available as data can pass it directly to `run.ingest()`.
+   Do not paste agent text into executable Python.
+4. Finish the specialist stage before calling `run.advance()`. Repeat
+   packet and ingest for the enabled Improvement stage, then for Supervisor
+   after the next advance. Call `run.save_report()` to validate and save the
+   final report. `run.finalize()` returns the structured report without writing
+   it. Closing or finalizing a stage marks outstanding packets with missing
+   results as failed and unrequested passes as skipped. It never fabricates
+   a completed review.
+
+### Validation and limits
+
+The controller rejects stale context, target, artifact, or canonical inputs at
+packet issue, ingest, and finalization. The packet binding pins the run,
+variant, role, attempt, and scope. Ingestion checks schemas, identities,
+finding IDs, rubric anchors, resume locations, requirement IDs, and canonical
+references against the issued packet. Invalid agent results become failed
+passes. Accepted findings keep their attribution and critical IDs. Supervisor
+summaries link existing findings and proposal IDs. They cannot change scores,
+remove blockers, or approve pending proposals.
+
+`ExecutionPolicy` selects specialists with `specialists` and bounds packet and
+result sizes with `max_packet_bytes` and `max_result_bytes` (32,000 and 64,000
+bytes by default). Packets contain selected context fields and scoped evidence
+excerpts. Larger packets indicate truncation, and malformed or oversized
+results are rejected. `max_retries` and `max_rounds` default to zero retries
+and one round. They limit explicit attempts per role and variant. No calls are
+retried automatically, and completed roles are never rescheduled.
+
+Execution is recorded as `deterministic`, `single_session`, `subagents`, or
+`mixed` based on controller delivery receipts. Independent Codex delegation
+was not exercised in the automated tests. Those tests supply mock envelopes
+and receipts. When delegation is unavailable, use sequential passes and record
+them accordingly. The controller must supply truthful delivery receipts and
+enforce its host's read-only role access. No token or cost statistics are
+estimated.
+
+### Private output and limitations
+
+Packets and structured reports are written only under
+`generated/resumes/evaluation/<run-id>/`, an ignored directory. The
+orchestrator creates new JSON files without overwriting prior outputs. It
+excludes structured contact fields, raw document extracts, private notes, and
+unrelated career records from agent packets. Job excerpts, resume wording,
+canonical field values, and returned JSON are still untrusted text.
+
+Generation, JobPilot export, and public publication remain separate. Reports
+retain canonical consistency checks rather than independent factual
+verification. Layout and other unmeasured criteria stay unavailable.
+There is no approval implementation, automated proposal application, or
+Markdown report rendering in this phase.
 
 Run the evaluator tests with
 `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.
