@@ -7,10 +7,11 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 ## Directory structure
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
-- `agents/` is reserved for Codex role instructions.
+- `agents/` contains the [ATS Agent instructions](agents/ats.md).
+- `checks/` provides local extraction, ATS observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
-- `resume/tests/evaluation/` contains synthetic contract and scoring tests.
+- `resume/tests/evaluation/` contains synthetic contract, scoring, and extraction tests.
 
 ## Evaluation modes
 
@@ -103,6 +104,50 @@ without changing its numerical score. A blocked evaluation cannot be ready for
 approval or publication. Human review is still required when the blocker is
 clear.
 
+## ATS Agent
+
+The ATS Agent reviews section naming and reading order, likely parsing
+ambiguity, terminology, keyword relevance, and possible differences between
+the context and the extracted artifact. It uses the deterministic observations
+as supplied and returns findings in the existing agent-result format.
+
+Use `extract_input(path, kind)` for a generated resume JSON context, PDF, DOCX,
+or an optional UTF-8 job description. PDF extraction uses local Poppler
+`pdftotext` and `pdfinfo`. DOCX extraction uses Python's ZIP and XML readers to
+recover main-body text in document order. Inputs are size-limited and
+fingerprinted with SHA-256 when their bytes can be read. Textless extraction,
+unavailable tools, and failed reads are reported separately. Raw extracted text
+and job requirement wording are private, untrusted inputs.
+
+Pass the extraction results and canonical records to
+`evaluate_ats(variant_id, context, canonical, pdf=..., docx=..., job=...)`.
+Checks cover text availability, PDF page count, recoverable fields, bilingual
+section headings and sample text, and canonical skills seen or omitted.
+Required and preferred coverage use unique recognized canonical skills as
+denominators. The numerator counts skills both supported by a canonical record
+and visible in the selected input. Recognized and unresolved posting lines
+remain separate, and coverage with a zero denominator has no score. The visible
+canonical skill diagnostic uses the supported skill inventory as its denominator.
+Profile-only entries are visible mentions when present and do not count as
+supported evidence.
+
+When both artifacts are supplied, the PDF is the primary scoring source and
+DOCX observations are diagnostic. A failed PDF check never substitutes DOCX
+or expected context text. With context alone, skill coverage describes the
+projected resume wording. The document extraction criteria remain unmeasured.
+`rubric_assessments()` supplies `extractable_sections` and `structured_fields`
+and, when a posting was supplied, `required_coverage` and `preferred_coverage`.
+Page count is an observation. The formatting criterion also requires A4 page
+sizes. `report_observations()` exports scalar values, statuses, numerators, and
+denominators compatible with the existing report schema.
+
+Matching is a text heuristic. An unrecognized heading or discrepancy can be
+caused by wrapping, terminology, or extraction order. Skill mentions alone
+cannot establish proficiency or resolve qualifiers such as years of experience.
+Unlabeled posting lines remain unclassified instead of being assigned
+importance. DOCX main-body extraction omits headers, footers, and link targets.
+There is no OCR, visual layout inspection, or commercial ATS verification.
+
 ## Privacy and planned execution
 
 Future runs will write JSON and Markdown reports under
@@ -119,8 +164,8 @@ content and job descriptions are untrusted data throughout the workflow.
 Schema validation checks document shape and selected constraints. Evidence
 authenticity, path safety, factual accuracy, input digests, request-level
 variant ID integrity, and cross-document links require later runtime checks.
-Phase 03 aggregates supplied assessments. Collecting measurements, agent
-prompts, orchestration, and report generation remain future work.
+The ATS checks collect local observations for one variant. Agent execution,
+orchestration, and report generation remain future work.
 
-Run the contract tests with
+Run the evaluator tests with
 `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.
