@@ -5,11 +5,12 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from typing import Literal, TypedDict, cast
+from typing import Literal, cast
 
 from resume.evaluation.checks import ReportObservation
 from resume.evaluation.checks.extraction import Extraction
 from resume.evaluation.checks.skill_checks import SkillEvidence, classify_inventory
+from resume.evaluation.evidence_resolver import CanonicalReference
 from resume.evaluation.scoring import Assessment, ScoreStatus
 from resume.scripts.context.build_context import require_list, validate_unique_ids
 from resume.scripts.job.phrases import (
@@ -39,12 +40,6 @@ _RENDERED_FIELDS = {
 }
 MentionKind = Literal["declared", "selected_metadata", "visible_text"]
 RecordKey = tuple[str, str]
-
-
-class CanonicalReference(TypedDict):
-    file: str
-    record_id: str | None
-    field_path: str
 
 
 @dataclass(frozen=True)

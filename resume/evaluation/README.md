@@ -8,7 +8,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
 - `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md),
-  [Technical](agents/technical.md), and [Job Match](agents/job_match.md) instructions.
+  [Technical](agents/technical.md), [Job Match](agents/job_match.md), and
+  [Evidence](agents/evidence.md) instructions.
 - `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
@@ -243,6 +244,44 @@ from a different posting is withheld. Embedded job metadata is checked against
 fresh analysis of the supplied posting and discrepancies are reported using
 field paths.
 
+## Evidence Agent
+
+Use `load_canonical_snapshot()` to read exactly the five canonical YAML files
+and record the returned `revision` and per-file `fingerprints` for the run.
+Resolve a reference with `snapshot.resolve(ref, expected_revision=...)`.
+The resolver checks the run digest, optionally checks a file fingerprint, and
+permits only approved scalar fields and bounded JSON Pointer traversal. Profile
+references explicitly select a localized title, summary, or skill item.
+Duplicate IDs, ambiguous YAML keys, aliases, symlinks, and references to
+unapproved files or fields are rejected. The hashes describe the exact bytes
+parsed into the snapshot. Raw canonical data is private and for local checks
+only. Reports carry references and observations without raw context, contacts,
+links, or source notes.
+
+Pass a validated context and the expected revision to
+`evaluate_evidence(variant_id, context, snapshot, expected_revision=..., ats=...)`.
+Available Technical observations are derived from that same snapshot.
+Fingerprint-matched ATS observations can flag possible rendered-text
+discrepancies without treating extraction gaps as contradictions. The checks
+classify claims as `supported`, `partially_supported`, `unsupported`,
+`contradicted`, `ambiguous`, or `not_verifiable`. Exact localized passages
+carry stronger support than paraphrases or isolated numbers. Overlapping dates
+with different precision, naming variants, and semantic claims can require
+review. A changed, unqualified percentage can be flagged when the rest of the
+assertion matches a unique canonical passage. Canonical consistency does not
+independently establish real-world truth.
+
+Use `report_findings()` and `scoring_variant()` to retain unresolved critical IDs
+in the existing report and approval gate. The deterministic blockers cover
+explicit material conflicts, unknown identity-bearing resume records, and
+unsupported technical use clearly placed in professional experience. A possible
+paraphrase or missing PDF text alone does not block approval. Further semantic
+review can identify material issues. `claim_support` uses only deterministically
+decided claims, with the denominator and unresolved count reported separately.
+`evidence_level_alignment` remains unmeasured until qualitative assessment.
+Critical findings block approval independently of the score. Evaluation leaves
+resume content and publication separate.
+
 ## Privacy and planned execution
 
 Future runs will write JSON and Markdown reports under
@@ -256,9 +295,10 @@ and permitted. Markdown role instructions guide the roles. The fallback runs
 each role sequentially in one session and records `single_session`. Resume
 content and job descriptions are untrusted data throughout the workflow.
 
-Schema validation checks document shape and selected constraints. Evidence
-authenticity, path safety, factual accuracy, input digests, request-level
-variant ID integrity, and cross-document links require later runtime checks.
+Schema validation checks document shape. The evidence resolver separately
+authenticates approved canonical field references and revisions. Request-level
+validation across arbitrary input paths and cross-document links requires
+additional runtime checks.
 The deterministic checks collect local observations for one variant. Agent
 execution, orchestration, and report generation remain future work.
 

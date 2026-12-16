@@ -225,11 +225,16 @@ def _highlights(entry: dict[str, object], location: str) -> tuple[_Passage, ...]
 def _quantities(passages: Iterable[_Passage]) -> tuple[QuantitySignal, ...]:
     signals: list[QuantitySignal] = []
     for passage in passages:
-        normalized = fold(passage.text)
-        kinds = tuple(kind for kind, regex in _UNIT_PATTERNS.items() if regex.search(normalized))
+        kinds = quantity_kinds(passage.text)
         if kinds:
             signals.append(QuantitySignal(passage.location, kinds))
     return tuple(signals)
+
+
+def quantity_kinds(text: str) -> tuple[str, ...]:
+    """Identify numeric cues, for example a percentage in 'Reduced counts by 20%'."""
+    normalized = fold(text)
+    return tuple(kind for kind, regex in _UNIT_PATTERNS.items() if regex.search(normalized))
 
 
 def _repetitions(passages: Iterable[_Passage]) -> tuple[Repetition, ...]:
