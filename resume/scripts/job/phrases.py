@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
 
 from resume.scripts.context import build_context as base
 from resume.scripts.job.vocabulary import (
@@ -19,6 +20,14 @@ from resume.scripts.job.vocabulary import (
     TECHNOLOGY_ALIASES,
     TITLE_LABELS,
     JobContextError,
+)
+
+
+SKILL_EVIDENCE_SOURCES = (
+    ("professional", "experiences", "experiences", ("technologies",)),
+    ("project", "projects", "projects", ("technologies", "concepts")),
+    ("education", "education", "education", ("topics",)),
+    ("study", "certifications", "certifications", ("skills",)),
 )
 
 
@@ -131,11 +140,19 @@ def alias_matches(term: str, skill: str) -> bool:
     return any(folded == fold(alias) for alias in TECHNOLOGY_ALIASES.get(skill, ()))
 
 
-def canonicalize_term(term: str, inventory: list[str]) -> str | None:
+@lru_cache(maxsize=32)
+def _canonical_spellings(inventory: tuple[str, ...]) -> dict[str, str]:
+    # Evidence classification repeatedly resolves terms against the same inventory.
+    spellings: dict[str, str] = {}
     for skill in inventory:
-        if alias_matches(term, skill):
-            return skill
-    return None
+        for spelling in alias_phrases(skill):
+            spellings.setdefault(fold(spelling), skill)
+    return spellings
+
+
+def canonicalize_term(term: str, inventory: list[str]) -> str | None:
+    """Resolve spelling and aliases in inventory order, such as 'NodeJS' to 'Node.js'."""
+    return _canonical_spellings(tuple(inventory)).get(fold(term))
 
 
 def record_skill_values(record: dict[str, object], fields: tuple[str, ...]) -> list[str]:
@@ -196,13 +213,7 @@ def skill_evidence(
     Example:
         skill_evidence("Python", canonical, ["Python"])
     """
-    sources = (
-        ("professional", "experiences", "experiences", ("technologies",)),
-        ("project", "projects", "projects", ("technologies", "concepts")),
-        ("education", "education", "education", ("topics",)),
-        ("study", "certifications", "certifications", ("skills",)),
-    )
-    for level, file_key, list_key, fields in sources:
+    for level, file_key, list_key, fields in SKILL_EVIDENCE_SOURCES:
         source_ids = evidence_source_ids(
             canonical, file_key, list_key, fields, skill, inventory
         )

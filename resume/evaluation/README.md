@@ -7,8 +7,9 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 ## Directory structure
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
-- `agents/` contains the [ATS](agents/ats.md) and [Recruiter](agents/recruiter.md) instructions.
-- `checks/` provides local extraction, ATS and recruiter observations, and rubric inputs.
+- `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md), and
+  [Technical](agents/technical.md) instructions.
+- `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
 - `resume/tests/evaluation/` contains synthetic contract, scoring, and extraction tests.
@@ -175,6 +176,36 @@ through `report_observations()`. Both qualitative criteria remain
 `not_measured` until an agent supplies an assessment against the existing
 anchors. Python handles any later numerical aggregation.
 
+## Technical Agent
+
+Pass a validated context and canonical career records to
+`evaluate_technical(variant_id, context, canonical)`. The checks normalize
+declared skills and recognize known technologies in selected wording using the
+existing matcher. They link exact canonical fields and record IDs across
+professional experience, projects, education, study, and profile inventory.
+Career-wide strength uses the existing strongest-evidence ordering:
+professional, project, education, study, then profile.
+
+The result separates career-wide support, canonical records selected in the
+context, and technology mentions visible in the expected resume wording.
+A technology can have professional evidence across the career yet show only
+project evidence in one resume. Embedded technology arrays can support
+diagnostics without appearing in the rendered text. A visible record link
+requires both a mention in that record's expected wording and a matching
+canonical field on the same record. The checks flag record-backed omissions,
+unresolved explicit terms, and record mentions with no matching canonical
+field. Evidence distribution counts distinct technologies per level, so one
+technology can appear in several levels.
+
+Use these observations with the existing `implementation_detail` and
+`technical_scope` criteria in `technical_strength`. Both remain
+`not_measured` until qualitative review. The same checks apply to each
+variant in all four modes. The Technical Agent uses the selected target to
+judge relevance and depth. A lexical match or record link cannot authenticate a
+claim or establish production experience, proficiency, years of experience,
+or seniority. Free prose is matched against known terms, and actual PDF or DOCX
+text verification remains with ATS extraction checks.
+
 ## Privacy and planned execution
 
 Future runs will write JSON and Markdown reports under
@@ -191,7 +222,7 @@ content and job descriptions are untrusted data throughout the workflow.
 Schema validation checks document shape and selected constraints. Evidence
 authenticity, path safety, factual accuracy, input digests, request-level
 variant ID integrity, and cross-document links require later runtime checks.
-The ATS and recruiter checks collect local observations for one variant. Agent
+The deterministic checks collect local observations for one variant. Agent
 execution, orchestration, and report generation remain future work.
 
 Run the evaluator tests with
