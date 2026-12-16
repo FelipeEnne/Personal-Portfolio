@@ -10,7 +10,6 @@ import tempfile
 from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Any
 from urllib.parse import urlparse
 
 try:
@@ -101,25 +100,25 @@ class LocalReferenceParser(HTMLParser):
                 self.references.append(value)
 
 
-def require_mapping(value: Any, path: str) -> dict[str, Any]:
+def require_mapping(value: object, path: str) -> dict[str, object]:
     if not isinstance(value, dict):
         raise SiteRenderError(f"{path} must be an object")
     return value
 
 
-def require_list(value: Any, path: str) -> list[Any]:
+def require_list(value: object, path: str) -> list[object]:
     if not isinstance(value, list):
         raise SiteRenderError(f"{path} must be an array")
     return value
 
 
-def require_string(value: Any, path: str) -> str:
+def require_string(value: object, path: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise SiteRenderError(f"{path} must be a non-empty string")
     return value
 
 
-def load_json(path: Path, label: str) -> dict[str, Any]:
+def load_json(path: Path, label: str) -> dict[str, object]:
     if not path.is_file():
         raise SiteRenderError(
             f"{label} not found: {path}. Run build_context.py for both languages first."
@@ -132,12 +131,12 @@ def load_json(path: Path, label: str) -> dict[str, Any]:
         raise SiteRenderError(f"invalid JSON in {path}: {error}") from error
 
 
-def load_schema() -> dict[str, Any]:
+def load_schema() -> dict[str, object]:
     return load_json(SCHEMA_PATH, "portfolio context schema")
 
 
 def validate_context(
-    context: dict[str, Any], schema: dict[str, Any], language: str
+    context: dict[str, object], schema: dict[str, object], language: str
 ) -> None:
     if context.get("language") != language:
         raise SiteRenderError(
@@ -157,7 +156,7 @@ def validate_context(
         )
 
 
-def contact_items(profile: dict[str, Any]) -> list[dict[str, Any]]:
+def contact_items(profile: dict[str, object]) -> list[dict[str, object]]:
     contact = require_mapping(profile.get("contact"), "profile.contact")
     links = require_mapping(profile.get("links"), "profile.links")
     show = require_mapping(profile.get("show"), "profile.show")
@@ -189,7 +188,7 @@ def contact_items(profile: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def project_link_items(
-    project: dict[str, Any], ui: dict[str, str]
+    project: dict[str, object], ui: dict[str, str]
 ) -> list[dict[str, str]]:
     links = require_mapping(project.get("links"), f"projects.{project.get('id')}.links")
     result = []
@@ -204,7 +203,7 @@ def project_link_items(
     return result
 
 
-def page_model(context: dict[str, Any], language: str) -> dict[str, Any]:
+def page_model(context: dict[str, object], language: str) -> dict[str, object]:
     profile = require_mapping(context.get("profile"), "profile")
     projects = []
     asset_prefix = "" if language == "en" else "../"
@@ -249,7 +248,7 @@ def page_model(context: dict[str, Any], language: str) -> dict[str, Any]:
 
 
 def render_page(
-    environment: Environment, context: dict[str, Any], language: str
+    environment: Environment, context: dict[str, object], language: str
 ) -> str:
     template = environment.get_template("index.html")
     rendered = template.render(**page_model(context, language))
@@ -299,7 +298,7 @@ def copy_public_asset(relative_path: str, destination_root: Path) -> None:
 
 
 def copy_public_assets(
-    contexts: dict[str, dict[str, Any]], destination_root: Path
+    contexts: dict[str, dict[str, object]], destination_root: Path
 ) -> None:
     asset_paths = {STYLESHEET_PATH}
     for language, context in contexts.items():

@@ -1,4 +1,4 @@
-.PHONY: help test portfolio resume-default-en resume-default-pt resume-profiles resume-profile resume-job-en resume-job-pt publish-default clean
+.PHONY: help test portfolio jobpilot-export resume-default-en resume-default-pt resume-profiles resume-profile resume-job-en resume-job-pt publish-default clean
 
 JOB ?= resume/jobs/vaga.txt
 PROFILE ?=
@@ -7,6 +7,7 @@ RESUME_LANG ?= en
 help:
 	@echo "Available targets:"
 	@echo "  make portfolio"
+	@echo "  make jobpilot-export"
 	@echo "  make resume-default-en"
 	@echo "  make resume-default-pt"
 	@echo "  make resume-profiles"
@@ -26,6 +27,9 @@ portfolio:
 	python3 portfolio/scripts/context/build_context.py --lang en
 	python3 portfolio/scripts/context/build_context.py --lang pt
 	python3 portfolio/scripts/site/render_site.py
+
+jobpilot-export:
+	python3 portfolio/scripts/integration/jobpilot_export.py
 
 resume-default-en:
 	python3 resume/scripts/context/build_context.py --lang en

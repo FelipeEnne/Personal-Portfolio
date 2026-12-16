@@ -12,6 +12,9 @@ generated/resumes/**
 generated/portfolio/**
 !generated/portfolio/.gitkeep
 
+# Private career data exported for local JobPilot import
+generated/integrations/jobpilot/**
+
 # Generated static site
 _site/
 

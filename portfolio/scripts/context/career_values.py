@@ -22,6 +22,7 @@ CAREER_DIR = REPOSITORY_ROOT / "career"
 
 CANONICAL_FILES = {
     "profile": "profile.yaml",
+    "experiences": "experience.yaml",
     "education": "education.yaml",
     "projects": "projects.yaml",
     "certifications": "certifications.yaml",

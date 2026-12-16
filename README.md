@@ -11,6 +11,7 @@ Live site: [felipeenne.github.io/Personal-Portfolio](https://felipeenne.github.i
 - Public/default and job-specific resume generation.
 - Deterministic, evidence-based matching, ranking, and two-page expansion.
 - DOCX/PDF output, automated tests, and explicit public publication.
+- A private, versioned career data export for local JobPilot imports.
 
 ## Architecture
 
@@ -32,6 +33,7 @@ Install dependencies as needed, then use the Makefile:
 ```bash
 make test
 make portfolio
+make jobpilot-export
 make resume-job-pt JOB=resume/jobs/vaga.txt
 ```
 
@@ -52,6 +54,12 @@ Job-specific outputs stay in `generated/resumes/jobs/<slug>/`. Default resume
 targets generate files in `generated/resumes/default/` but never publish them.
 `publish-default` is the separate, explicitly confirmed step that replaces the
 public PDFs in `assets/doc/`.
+
+`make jobpilot-export` writes a private JSON snapshot to
+`generated/integrations/jobpilot/career-profile.json`. It is excluded from Git
+and the public site. Import it in the JobPilot repository with
+`npm run career:import -- <path-to-export>`. The contract excludes contact
+details and internal evidence notes; see the JobPilot import documentation.
 
 ## Documentation
 

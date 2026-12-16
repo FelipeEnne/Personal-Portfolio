@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://felipeenne.github.io/Personal-Portfolio/contracts/jobpilot-career-profile-v1.schema.json",
+  "title": "Personal Portfolio career profile export for JobPilot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "source", "profile", "skills", "experiences", "projects", "education", "certifications"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["key", "revision", "generatedAt"],
+      "properties": {
+        "key": { "const": "personal-portfolio" },
+        "revision": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "generatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "title", "summary", "location"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "title": { "$ref": "#/$defs/bilingual" },
+        "summary": { "$ref": "#/$defs/bilingual" },
+        "location": { "type": ["string", "null"] }
+      }
+    },
+    "skills": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["category", "name"],
+        "properties": {
+          "category": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "experiences": { "$ref": "#/$defs/experiences" },
+    "projects": { "$ref": "#/$defs/projects" },
+    "education": { "$ref": "#/$defs/education" },
+    "certifications": { "$ref": "#/$defs/certifications" }
+  },
+  "$defs": {
+    "bilingual": {
+      "type": "object", "additionalProperties": false,
+      "required": ["en", "pt"],
+      "properties": {
+        "en": { "type": "string", "minLength": 1 },
+        "pt": { "type": "string", "minLength": 1 }
+      }
+    },
+    "textList": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "optionalText": { "type": ["string", "null"] },
+    "experiences": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "role", "company", "employment_type", "location", "start_date", "end_date", "current", "technologies", "highlights"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "role": { "$ref": "#/$defs/bilingual" },
+          "company": { "type": "string", "minLength": 1 },
+          "employment_type": { "$ref": "#/$defs/optionalText" },
+          "location": { "$ref": "#/$defs/optionalText" },
+          "start_date": { "type": "string", "minLength": 1 },
+          "end_date": { "$ref": "#/$defs/optionalText" },
+          "current": { "type": "boolean" },
+          "technologies": { "$ref": "#/$defs/textList" },
+          "highlights": { "$ref": "#/$defs/bilingual" }
+        }
+      }
+    },
+    "projects": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "type", "status", "featured", "description", "technologies", "concepts", "highlights", "links", "skill_evidence", "sources"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "status": { "type": "string", "minLength": 1 },
+          "featured": { "type": "boolean" },
+          "description": { "$ref": "#/$defs/bilingual" },
+          "technologies": { "$ref": "#/$defs/textList" },
+          "concepts": { "$ref": "#/$defs/textList" },
+          "highlights": { "$ref": "#/$defs/bilingual" },
+          "links": {
+            "type": "object", "additionalProperties": false,
+            "required": ["github", "demo"],
+            "properties": { "github": { "$ref": "#/$defs/optionalText" }, "demo": { "$ref": "#/$defs/optionalText" } }
+          },
+          "skill_evidence": {
+            "type": "object", "additionalProperties": false,
+            "required": ["professional", "project_based"],
+            "properties": { "professional": { "type": "boolean" }, "project_based": { "type": "boolean" } }
+          },
+          "sources": { "$ref": "#/$defs/textList" }
+        }
+      }
+    },
+    "education": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "institution", "degree", "field", "level", "start_date", "end_date", "location", "description", "topics"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "institution": { "type": "string", "minLength": 1 },
+          "institution_short": { "$ref": "#/$defs/optionalText" },
+          "degree": { "$ref": "#/$defs/bilingual" },
+          "field": { "$ref": "#/$defs/bilingual" },
+          "level": { "$ref": "#/$defs/optionalText" },
+          "start_date": { "type": "string", "minLength": 1 },
+          "end_date": { "$ref": "#/$defs/optionalText" },
+          "location": { "$ref": "#/$defs/optionalText" },
+          "description": { "$ref": "#/$defs/bilingual" },
+          "topics": { "$ref": "#/$defs/textList" }
+        }
+      }
+    },
+    "certifications": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "issuer", "category", "skills", "level", "issue_date", "expiration_date", "credential_url", "featured", "resume_eligible"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "issuer": { "type": "string", "minLength": 1 },
+          "category": { "type": "string", "minLength": 1 },
+          "skills": { "$ref": "#/$defs/textList" },
+          "level": { "$ref": "#/$defs/optionalText" },
+          "issue_date": { "$ref": "#/$defs/optionalText" },
+          "expiration_date": { "$ref": "#/$defs/optionalText" },
+          "credential_url": { "$ref": "#/$defs/optionalText" },
+          "credential_id": { "$ref": "#/$defs/optionalText" },
+          "featured": { "type": "boolean" },
+          "resume_eligible": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

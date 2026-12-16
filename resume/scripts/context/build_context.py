@@ -7,8 +7,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
-
 try:
     import yaml
 except ImportError:  # pragma: no cover - depends on the execution environment
@@ -38,62 +36,63 @@ class CareerDataError(ValueError):
     """Raised when canonical career data is missing or structurally invalid."""
 
 
-def require_mapping(value: Any, path: str) -> dict[str, Any]:
+def require_mapping(value: object, path: str) -> dict[str, object]:
     if not isinstance(value, dict):
         raise CareerDataError(f"{path} must be a mapping")
     return value
 
 
-def require_list(value: Any, path: str) -> list[Any]:
+def require_list(value: object, path: str) -> list[object]:
     if not isinstance(value, list):
         raise CareerDataError(f"{path} must be a list")
     return value
 
 
-def require_string(value: Any, path: str) -> str:
+def require_string(value: object, path: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise CareerDataError(f"{path} must be a non-empty string")
     return value
 
 
-def require_boolean(value: Any, path: str) -> bool:
+def require_boolean(value: object, path: str) -> bool:
     if not isinstance(value, bool):
         raise CareerDataError(f"{path} must be a boolean")
     return value
 
 
-def optional_string(value: Any, path: str) -> str | None:
+def optional_string(value: object, path: str) -> str | None:
     if value is not None and not isinstance(value, str):
         raise CareerDataError(f"{path} must be a string or null")
     return value
 
 
-def string_list(value: Any, path: str) -> list[str]:
+def string_list(value: object, path: str) -> list[str]:
     values = require_list(value, path)
-    for index, item in enumerate(values):
+    return [
         require_string(item, f"{path}[{index}]")
-    return values
+        for index, item in enumerate(values)
+    ]
 
 
-def localized_string(value: Any, language: str, path: str) -> str:
+def localized_string(value: object, language: str, path: str) -> str:
     translations = require_mapping(value, path)
     if language not in translations:
         raise CareerDataError(f"{path} is missing language '{language}'")
     return require_string(translations[language], f"{path}.{language}")
 
 
-def localized_string_list(value: Any, language: str, path: str) -> list[str]:
+def localized_string_list(value: object, language: str, path: str) -> list[str]:
     translations = require_mapping(value, path)
     if language not in translations:
         raise CareerDataError(f"{path} is missing language '{language}'")
     return string_list(translations[language], f"{path}.{language}")
 
 
-def load_yaml_files(career_dir: Path) -> dict[str, dict[str, Any]]:
+def load_yaml_files(career_dir: Path) -> dict[str, dict[str, object]]:
     if not career_dir.is_dir():
         raise CareerDataError(f"career directory not found: {career_dir}")
 
-    parsed_by_path: dict[Path, dict[str, Any]] = {}
+    parsed_by_path: dict[Path, dict[str, object]] = {}
     yaml_paths = sorted((*career_dir.rglob("*.yaml"), *career_dir.rglob("*.yml")))
     if not yaml_paths:
         raise CareerDataError(f"no YAML files found below {career_dir}")
@@ -108,7 +107,7 @@ def load_yaml_files(career_dir: Path) -> dict[str, dict[str, Any]]:
             raise CareerDataError(f"could not read {path}: {error}") from error
         parsed_by_path[path.resolve()] = require_mapping(parsed, str(path))
 
-    canonical: dict[str, dict[str, Any]] = {}
+    canonical: dict[str, dict[str, object]] = {}
     for key, filename in CANONICAL_FILES.items():
         path = (career_dir / filename).resolve()
         if path not in parsed_by_path:
@@ -118,9 +117,9 @@ def load_yaml_files(career_dir: Path) -> dict[str, dict[str, Any]]:
     return canonical
 
 
-def validate_unique_ids(records: list[Any], path: str) -> list[dict[str, Any]]:
+def validate_unique_ids(records: list[object], path: str) -> list[dict[str, object]]:
     seen: set[str] = set()
-    validated: list[dict[str, Any]] = []
+    validated: list[dict[str, object]] = []
     for index, value in enumerate(records):
         record_path = f"{path}[{index}]"
         record = require_mapping(value, record_path)
@@ -132,7 +131,7 @@ def validate_unique_ids(records: list[Any], path: str) -> list[dict[str, Any]]:
     return validated
 
 
-def id_list(value: Any, path: str) -> list[str]:
+def id_list(value: object, path: str) -> list[str]:
     values = require_list(value, path)
     result: list[str] = []
     seen: set[str] = set()
@@ -146,8 +145,8 @@ def id_list(value: Any, path: str) -> list[str]:
 
 
 def select_records(
-    records: list[dict[str, Any]], policy: Any, path: str
-) -> list[dict[str, Any]]:
+    records: list[dict[str, object]], policy: object, path: str
+) -> list[dict[str, object]]:
     selection = require_mapping(policy, path)
     include = id_list(selection.get("include"), f"{path}.include")
     exclude = id_list(selection.get("exclude", []), f"{path}.exclude")
@@ -166,15 +165,15 @@ def select_records(
     return [records_by_id[canonical_id] for canonical_id in include]
 
 
-def positive_integer(value: Any, path: str) -> int:
+def positive_integer(value: object, path: str) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < 1:
         raise CareerDataError(f"{path} must be a positive integer")
     return value
 
 
 def build_experiences(
-    data: Any, language: str, policy: Any
-) -> list[dict[str, Any]]:
+    data: object, language: str, policy: object
+) -> list[dict[str, object]]:
     all_records = validate_unique_ids(
         require_list(data, "experience.yaml.experiences"), "experiences"
     )
@@ -232,7 +231,7 @@ def build_experiences(
     return result
 
 
-def build_education(data: Any, language: str, policy: Any) -> list[dict[str, Any]]:
+def build_education(data: object, language: str, policy: object) -> list[dict[str, object]]:
     all_records = validate_unique_ids(
         require_list(data, "education.yaml.education"), "education"
     )
@@ -258,7 +257,7 @@ def build_education(data: Any, language: str, policy: Any) -> list[dict[str, Any
     return result
 
 
-def build_projects(data: Any, language: str, policy: Any) -> list[dict[str, Any]]:
+def build_projects(data: object, language: str, policy: object) -> list[dict[str, object]]:
     all_records = validate_unique_ids(
         require_list(data, "projects.yaml.projects"), "projects"
     )
@@ -326,7 +325,7 @@ def build_projects(data: Any, language: str, policy: Any) -> list[dict[str, Any]
     return result
 
 
-def build_certifications(data: Any, policy: Any) -> list[dict[str, Any]]:
+def build_certifications(data: object, policy: object) -> list[dict[str, object]]:
     selection = require_mapping(policy, "default_resume.certifications")
     eligible_only = require_boolean(
         selection.get("include_resume_eligible_only"),
@@ -365,8 +364,8 @@ def build_certifications(data: Any, policy: Any) -> list[dict[str, Any]]:
 
 
 def build_context(
-    canonical: dict[str, dict[str, Any]], policy: Any, language: str
-) -> dict[str, Any]:
+    canonical: dict[str, dict[str, object]], policy: object, language: str
+) -> dict[str, object]:
     default_policy = require_mapping(policy, "default_resume")
     profile_file = canonical["profile"]
     profile = require_mapping(profile_file.get("profile"), "profile.yaml.profile")
