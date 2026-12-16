@@ -12,9 +12,9 @@ default_resume:
       - fatec-intern
 
     max_highlights:
-      freelance: 2
+      freelance: 3
       stays: 3
-      edsx: 1
+      edsx: 2
       embraer: 2
       kuadro: 2
       usp-teaching-assistant: 1
@@ -29,21 +29,18 @@ default_resume:
 
   projects:
     include:
+      - ragchallenge-os-sertoes
       - salesforce-data360-customer-intelligence
-      - github-activity-lakehouse
-      - audiobook-production-automation
 
     max_highlights_per_project: 2
 
     max_highlights_by_language:
       en:
+        ragchallenge-os-sertoes: 1
         salesforce-data360-customer-intelligence: 1
-        github-activity-lakehouse: 1
-        audiobook-production-automation: 1
       pt:
+        ragchallenge-os-sertoes: 1
         salesforce-data360-customer-intelligence: 1
-        github-activity-lakehouse: 1
-        audiobook-production-automation: 1
 
   skills:
     include_groups:
@@ -57,6 +54,7 @@ default_resume:
       - testing
       - devops
       - integrations
+      - artificial_intelligence
 
     exclude_groups:
       - code_quality

@@ -147,6 +147,64 @@ certifications:
 
     source_notes:
       source: "User-provided"
+      file: "career/certifications/AWS Certified Cloud Practitioner.pdf"
       note: >
         LinkedIn lists the CLF-C02 certification as issued in October 2026 and
         expiring in October 2029. The user supplied the credential ID and Credly URL.
+
+  - id: rocketseat-ai-for-devs
+    name: "AI for Devs — 30-hour Extension Course"
+    issuer: "Rocketseat Technology College"
+    category: "Artificial Intelligence"
+
+    skills:
+      - Large Language Models (LLMs)
+      - Retrieval-Augmented Generation (RAG)
+      - AI Agents
+      - Prompt Engineering
+      - AWS Bedrock
+
+    level: null
+
+    issue_date: "2026-12-14"
+    expiration_date: null
+    credential_id: "f0e53f88-9baa-446f-aa17-0e1b71a99dee"
+    credential_url: null
+
+    featured: false
+    resume_eligible: false
+
+    source_notes:
+      source: "User-provided certificate"
+      file: "career/certifications/Certificate_IA para devs.pdf"
+      note: >
+        Extension course completion, not a professional certification. The
+        certificate states 30 hours and completion on December 14, 2026; the
+        user requested that it be excluded from resumes.
+
+  - id: workana-ai-developer-training
+    name: "Desenvolvedor com Inteligência Artificial"
+    issuer: "Workana Academy"
+    category: "Artificial Intelligence"
+
+    skills:
+      - Artificial Intelligence
+      - AI-assisted Development
+      - Process Automation
+
+    level: null
+
+    issue_date: null
+    expiration_date: null
+    credential_id: "YT1TXK-CE000096"
+    credential_url: null
+
+    featured: false
+    resume_eligible: true
+
+    source_notes:
+      source: "User-provided certificate"
+      file: "career/certifications/Certificate for Felipe Enne Mendes Ribeiro for _Workana Academy - Desenvolv..._.pdf"
+      note: >
+        Training completion certificate, not a professional certification.
+        The certificate does not state a completion date or workload.

@@ -113,12 +113,12 @@ projects:
 
     description:
       en: >
-        Customer intelligence project integrating Salesforce Data Cloud data
-        with Python and PostgreSQL workflows.
+        Customer 360 data model using Salesforce Data Cloud, Python, and
+        PostgreSQL.
 
       pt: >
-        Projeto de inteligência de clientes que integra dados do Salesforce
-        Data Cloud a fluxos de trabalho com Python e PostgreSQL.
+        Modelo de dados Customer 360 com Salesforce Data Cloud, Python e
+        PostgreSQL.
 
     technologies:
       - Python
@@ -144,12 +144,12 @@ projects:
     highlights:
       en:
         - >
-          Integrated Salesforce Data Cloud data with Python and PostgreSQL
-          workflows for customer intelligence use cases.
+          Implemented identity resolution, calculated insights, and
+          segmentation.
 
         - >
-          Implemented Customer 360, identity resolution, calculated insights
-          and segmentation concepts in the project data model.
+          Integrated Salesforce Data Cloud data with Python and PostgreSQL
+          workflows for customer intelligence use cases.
 
         - >
           Added automated testing, linting and CI workflows using pytest,
@@ -157,12 +157,12 @@ projects:
 
       pt:
         - >
-          Integrei dados do Salesforce Data Cloud a fluxos de trabalho com
-          Python e PostgreSQL para casos de uso de inteligência de clientes.
+          Implementei resolução de identidade, calculated insights e
+          segmentação.
 
         - >
-          Implementei conceitos de Customer 360, resolução de identidade,
-          calculated insights e segmentação no modelo de dados do projeto.
+          Integrei dados do Salesforce Data Cloud a fluxos de trabalho com
+          Python e PostgreSQL para casos de uso de inteligência de clientes.
 
         - >
           Adicionei testes automatizados, linting e fluxos de CI usando pytest,
@@ -968,3 +968,109 @@ projects:
 
     sources:
       - github
+
+
+  - id: ragchallenge-os-sertoes
+    name: "RAGChallenge — Os Sertões Document Q&A"
+    type: "AI Project"
+    status: null
+    featured: true
+
+    description:
+      en: >
+        Document question-answering project built around Os Sertões with
+        source citations.
+
+      pt: >
+        Projeto de perguntas e respostas sobre documentos baseado em Os Sertões
+        com citações das fontes.
+
+    technologies:
+      - Retrieval-Augmented Generation (RAG)
+      - Naive RAG
+      - Parent RAG
+      - Reranking
+
+    concepts:
+      - Document Question Answering
+      - Source Citations
+      - Page-level Citations
+
+    highlights:
+      en:
+        - >
+          Implemented Naive RAG, Parent RAG, and RAG with reranking to provide
+          page-level citations.
+
+      pt:
+        - >
+          Implementei Naive RAG, Parent RAG e RAG com reranking para fornecer
+          citações por página.
+
+    links:
+      github: null
+      demo: null
+
+    skill_evidence:
+      professional: false
+      project_based: true
+
+    sources:
+      - linkedin
+
+    source_notes:
+      source: "User-confirmed updated LinkedIn profile"
+      note: >
+        The profile identifies this as RAGChallenge and describes questions
+        about Os Sertões with page-level citations. No project dates or public
+        links were provided.
+
+
+  - id: bertimbau-customer-message-classification
+    name: "BERTimbau Customer Message Classification"
+    type: "AI Project"
+    status: null
+    featured: true
+
+    description:
+      en: >
+        Portuguese-language customer message classification project using a
+        fine-tuned language model.
+
+      pt: >
+        Projeto de classificação de mensagens de clientes em português com
+        um modelo de linguagem ajustado.
+
+    technologies:
+      - BERTimbau
+      - Fine-tuning
+
+    concepts:
+      - Text Classification
+      - Portuguese Language Processing
+
+    highlights:
+      en:
+        - >
+          Fine-tuned BERTimbau to classify Portuguese customer messages as
+          sales or support.
+
+      pt:
+        - >
+          Ajustei o BERTimbau para classificar mensagens de clientes em
+          português como vendas ou suporte.
+
+    links:
+      github: null
+      demo: null
+
+    skill_evidence:
+      professional: false
+      project_based: true
+
+    sources:
+      - linkedin
+
+    source_notes:
+      source: "User-confirmed updated LinkedIn profile"
+      note: "No project dates or public links were provided."

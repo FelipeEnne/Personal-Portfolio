@@ -13,7 +13,7 @@ education:
 
     level: "Master"
 
-    start_date: "2018-01"
+    start_date: "2017"
     end_date: "2020-06"
 
     location: "São Paulo, Brazil"
@@ -42,14 +42,9 @@ education:
       - C# (Basic)
 
     source_notes:
-      cv_period: "2018-01 to 2020-06"
+      previous_cv_period: "2018-01 to 2020-06"
       linkedin_period: "2017 to 2020"
-      date_conflict: true
-      canonical_source: "CV"
-      note: >
-        The current CV contains more specific dates and is being used
-        as the canonical source until the exact starting date is
-        manually confirmed.
+      confirmation: "User confirmed that 2017 is the correct start year."
 
 
   - id: microverse-full-stack

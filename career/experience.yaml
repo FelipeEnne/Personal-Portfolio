@@ -1,8 +1,8 @@
 experiences:
   - id: freelance
     role:
-      en: "Full Stack Developer"
-      pt: "Desenvolvedor Full Stack"
+      en: "Forward Deployed AI Engineer"
+      pt: "Engenheiro Forward Deployed de IA"
     company: "Workana / Self-Employed"
     employment_type: "Freelance"
     location: "Jacareí, São Paulo, Brazil"
@@ -14,55 +14,64 @@ experiences:
       - Node.js
       - TypeScript
       - React
+      - Python
+      - FastAPI
       - PostgreSQL
       - MongoDB
       - Docker
       - Git
       - REST APIs
+      - Cursor
+      - OpenAI Codex
+      - Claude
+      - Retrieval-Augmented Generation (RAG)
+      - BERTimbau
 
     highlights:
       en:
         - >
-          Provide freelance software development services through Workana
-          and independent projects, focused on web applications, REST APIs,
-          integrations, automation, bug fixing, and system improvements.
+          Develop and maintain full-stack applications using TypeScript,
+          Node.js, React, PostgreSQL, MongoDB, and Docker.
 
         - >
-          Develop solutions using Node.js, TypeScript, React, PostgreSQL,
-          MongoDB, Docker, Git, and API integrations, applying clean code
-          and maintainable delivery practices.
+          Use Cursor, OpenAI Codex, and Claude to investigate bugs and
+          implement features in existing codebases. Provide repository context
+          and acceptance criteria, then validate changes through automated
+          testing and code review.
 
         - >
-          Communicate directly with clients to clarify requirements,
-          estimate scope, prioritize tasks, and deliver functional
-          software solutions.
+          Work directly with freelance clients through Workana and independent
+          projects to clarify requirements, estimate scope, prioritize tasks,
+          and deliver web applications, REST APIs, integrations, and
+          automations.
 
       pt:
         - >
-          Presto serviços de desenvolvimento de software por meio da Workana
-          e de projetos independentes, com foco em aplicações web, APIs REST,
-          integrações, automação, correção de bugs e melhorias de sistemas.
+          Desenvolvo e mantenho aplicações full stack usando TypeScript,
+          Node.js, React, PostgreSQL, MongoDB e Docker.
 
         - >
-          Desenvolvo soluções usando Node.js, TypeScript, React, PostgreSQL,
-          MongoDB, Docker, Git e integrações de APIs, aplicando código limpo
-          e práticas de entrega que favorecem a manutenção.
+          Uso Cursor, OpenAI Codex e Claude para investigar bugs e implementar
+          funcionalidades em bases de código existentes. Forneço contexto do
+          repositório e critérios de aceitação, depois valido as mudanças com
+          testes automatizados e revisão de código.
 
         - >
-          Comunico-me diretamente com clientes para esclarecer requisitos,
-          estimar o escopo, priorizar tarefas e entregar soluções de software
-          funcionais.
+          Trabalho diretamente com clientes freelancer pela Workana e em
+          projetos independentes para esclarecer requisitos, estimar escopo,
+          priorizar tarefas e entregar aplicações web, APIs REST, integrações
+          e automações.
 
     source_notes:
       cv_role: "Full Stack Developer"
-      linkedin_role: "Full Stack Engineer"
+      linkedin_role: "Forward Deployed AI Engineer | AI Coding Agents & Full-Stack Engineering"
 
 
   - id: stays
     role:
-      en: "Full Stack Developer"
+      en: "Full-stack Developer"
       pt: "Desenvolvedor Full Stack"
-    company: "Stays"
+    company: "stays.net"
     employment_type: "Full-time"
     location: "Brazil"
     start_date: "2022-04"
@@ -76,7 +85,6 @@ experiences:
       - MongoDB
       - Salesforce
       - Puppeteer
-      - Python
       - REST APIs
       - Stripe
       - Pagar.me
@@ -90,20 +98,23 @@ experiences:
           TypeScript, MongoDB, Salesforce, and third-party services.
 
         - >
-          Built and supported integrations between internal systems,
-          Salesforce, Conta Azul, Stripe, Pagar.me, and operational
-          platforms, improving data flow reliability and reducing
-          manual work.
+          Designed and maintained integrations between internal systems,
+          Salesforce, Conta Azul, Stripe, Pagar.me, and third-party platforms,
+          improving data reliability and reducing manual work.
 
         - >
-          Investigated and resolved production issues by analyzing logs,
-          API responses, Salesforce flows, payment errors, financial
-          integrations, edge cases, and critical business processes.
+          Investigated and resolved production issues involving API
+          integrations, payment workflows, Salesforce processes, data
+          consistency, and critical business operations.
 
         - >
           Developed internal automations with Puppeteer and Python scripts,
           collaborating with product, support, operations, and engineering
           teams to deliver practical improvements.
+
+        - >
+          Contributed to software architecture, code quality, troubleshooting,
+          and continuous improvement of production systems.
 
       pt:
         - >
@@ -112,20 +123,23 @@ experiences:
           TypeScript, MongoDB, Salesforce e serviços de terceiros.
 
         - >
-          Criei e mantive integrações entre sistemas internos, Salesforce,
-          Conta Azul, Stripe, Pagar.me e plataformas operacionais, melhorando
-          a confiabilidade do fluxo de dados e reduzindo o trabalho manual.
+          Projetei e mantive integrações entre sistemas internos, Salesforce,
+          Conta Azul, Stripe, Pagar.me e plataformas de terceiros, melhorando
+          a confiabilidade dos dados e reduzindo o trabalho manual.
 
         - >
-          Investiguei e resolvi problemas de produção por meio da análise de
-          logs, respostas de APIs, fluxos do Salesforce, erros de pagamento,
-          integrações financeiras, casos extremos e processos críticos de
-          negócio.
+          Investiguei e resolvi problemas de produção envolvendo integrações
+          de APIs, fluxos de pagamento, processos do Salesforce, consistência
+          de dados e operações críticas do negócio.
 
         - >
           Desenvolvi automações internas com Puppeteer e scripts Python,
           colaborando com as equipes de produto, suporte, operações e
           engenharia para entregar melhorias práticas.
+
+        - >
+          Contribuí para a arquitetura de software, qualidade do código,
+          solução de problemas e melhoria contínua dos sistemas de produção.
 
 
   - id: edsx
@@ -142,6 +156,7 @@ experiences:
     technologies:
       - JavaScript
       - REST APIs
+      - SQL
       - Web Development
       - Blockchain
 
@@ -153,9 +168,22 @@ experiences:
           integrations.
 
         - >
+          Developed a blockchain-based smart contract, gaining hands-on
+          experience with smart contract development and decentralized
+          technologies.
+
+        - >
+          Contributed to application improvements, bug fixes, and software
+          maintenance.
+
+        - >
           Supported client-facing solutions and blockchain-related research,
           collaborating with a remote international team and adapting
           quickly to new technologies.
+
+        - >
+          Contributed to application improvements, bug fixes, and software
+          maintenance.
 
       pt:
         - >
@@ -164,10 +192,22 @@ experiences:
           integrações de APIs.
 
         - >
+          Desenvolvi um smart contract baseado em blockchain, adquirindo
+          experiência prática com contratos inteligentes e tecnologias
+          descentralizadas.
+
+        - >
+          Contribuí para melhorias na aplicação, correções de bugs e
+          manutenção de software.
+
+        - >
           Apoiei soluções voltadas para clientes e pesquisas relacionadas a
           blockchain, colaborando com uma equipe internacional remota e me
           adaptando rapidamente a novas tecnologias.
 
+        - >
+          Contribuí para melhorias na aplicação, correções de bugs e
+          manutenção de software.
 
   - id: embraer
     role:
@@ -182,6 +222,7 @@ experiences:
 
     technologies:
       - QlikView
+      - SQL
       - Data Analysis
       - Data Visualization
       - Reporting
@@ -210,8 +251,8 @@ experiences:
 
   - id: kuadro
     role:
-      en: "Full Stack Developer"
-      pt: "Desenvolvedor Full Stack"
+      en: "Full Stack Engineer"
+      pt: "Engenheiro Full Stack"
     company: "Kuadro"
     employment_type: "Full-time"
     location: "São José dos Campos, SP, Brazil"
@@ -258,10 +299,10 @@ experiences:
     role:
       en: "Teaching Assistant"
       pt: "Monitor"
-    company: "USP"
+    company: "Universidade de São Paulo"
     employment_type: "Academic"
     location: "São Paulo, Brazil"
-    start_date: "2018-03"
+    start_date: "2018-08"
     end_date: "2019-12"
     current: false
 
@@ -284,13 +325,9 @@ experiences:
           distância.
 
     source_notes:
-      cv_start_date: "2018-03"
+      previous_cv_start_date: "2018-03"
       linkedin_start_date: "2018-08"
-      date_conflict: true
-      note: >
-        The CV lists March 2018 as the start date, while LinkedIn lists
-        August 2018. March 2018 is being used as the canonical value
-        until manually confirmed.
+      note: "Updated to the current LinkedIn profile after user confirmation."
 
 
   - id: fatec-intern

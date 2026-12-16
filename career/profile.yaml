@@ -2,13 +2,13 @@ profile:
   name: "Felipe Enne Mendes Ribeiro"
 
   title:
-    en: "Full Stack Developer"
-    pt: "Desenvolvedor Full Stack"
+    en: "Forward Deployed AI Engineer | AI Coding Agents & Full-Stack Engineering"
+    pt: "Engenheiro Forward Deployed de IA | Agentes de Codificação com IA e Engenharia Full Stack"
 
-  location: "Jacareí/SP"
+  location: "São José dos Campos, São Paulo, Brazil"
 
   contact:
-    email: "felipeenne@gmail.com"
+    email: "felipeenneai@gmail.com"
     phone: "+55 12 98300-8732"
 
   links:
@@ -19,20 +19,22 @@ profile:
 
   summary:
     en: >
-      Full Stack Developer with 7+ years of experience building web
-      applications, REST APIs, internal tools, automations, and integrations
-      using JavaScript, TypeScript, Node.js, React, Python, PostgreSQL,
-      MongoDB, and Salesforce. Experienced in production support, payment
-      flows, log analysis, process automation, and freelance delivery through
-      Workana and independent projects.
+      Software engineer with 7+ years of experience building web applications,
+      REST APIs, internal tools, and integrations. Focused on applied AI and
+      AI-assisted software development, including document Q&A projects,
+      BERTimbau fine-tuning, and AI coding agents in existing codebases.
+      Combines full-stack delivery with production support, payment workflows,
+      client collaboration, testing, and code review.
 
     pt: >
-      Desenvolvedor Full Stack com mais de 7 anos de experiência no
-      desenvolvimento de aplicações web, APIs REST, ferramentas internas,
-      automações e integrações usando JavaScript, TypeScript, Node.js, React,
-      Python, PostgreSQL, MongoDB e Salesforce. Experiência em suporte à
-      produção, fluxos de pagamento, análise de logs, automação de processos e
-      entregas como freelancer pela Workana e em projetos independentes.
+      Engenheiro de software com mais de 7 anos de experiência no
+      desenvolvimento de aplicações web, APIs REST, ferramentas internas e
+      integrações. Foco em IA aplicada e desenvolvimento de software com apoio
+      de IA, incluindo projetos de perguntas e respostas sobre documentos,
+      ajuste fino do BERTimbau e agentes de codificação com IA em bases de
+      código existentes. Combina entregas full stack com suporte à produção,
+      fluxos de pagamento, colaboração com clientes, testes e revisão de
+      código.
 
 skills:
   languages:
@@ -43,6 +45,7 @@ skills:
   backend:
     - Node.js
     - Express
+    - FastAPI
     - REST APIs
     - GraphQL
 
@@ -56,6 +59,7 @@ skills:
   databases:
     - PostgreSQL
     - MongoDB
+    - SQL
 
   cloud:
     - Amazon Web Services (AWS)
@@ -96,9 +100,22 @@ skills:
 
   integrations:
     - Salesforce
+    - SOQL
     - Jira
     - Stripe
     - Pagar.me
+
+  artificial_intelligence:
+    - Applied AI
+    - AI Coding Agents
+    - Cursor
+    - OpenAI Codex
+    - Claude
+    - Retrieval-Augmented Generation (RAG)
+    - Embeddings
+    - Reranking
+    - Fine-tuning
+    - BERTimbau
 
   concepts:
     - ETL
