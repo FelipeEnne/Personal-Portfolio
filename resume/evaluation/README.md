@@ -1,0 +1,126 @@
+# Resume Evaluator
+
+The evaluator will review existing resume contexts and optional DOCX/PDF
+artifacts against the canonical facts in `career/*.yaml`. The module provides
+versioned JSON contracts, a rubric, and deterministic aggregation.
+
+## Directory structure
+
+- `schemas/` contains the request, agent result, and evaluation report contracts.
+- `agents/` is reserved for Codex role instructions.
+- `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
+- `scoring.py` validates the rubric and aggregates supplied assessments.
+- `resume/tests/evaluation/` contains synthetic contract and scoring tests.
+
+## Evaluation modes
+
+Every request specifies `schema_version`, `mode`, `report_language` (`en` or
+`pt`), and one or more labeled variants. Each variant has an ID and a
+`context_path`, with optional `pdf_path` and `docx_path` fields.
+
+| Mode | Variants | Target |
+| --- | --- | --- |
+| `default` | One | General professional profile |
+| `profile` | One | Required `profile_id` |
+| `job` | One | Required `job_description_path` |
+| `comparative` | Exactly two | General presentation, or one shared profile or job target |
+
+## Data contracts
+
+Use the Draft 2020-12 validators with all three schemas registered locally by
+`$id`. Contract version `1.0.0` applies to each document.
+
+- [Evaluation request](schemas/evaluation-request.schema.json) describes the inputs.
+- [Agent result](schemas/agent-result.schema.json) records the role, variant, and
+  execution status. Completed results may have zero findings. Failed, skipped,
+  and inapplicable results carry a limitation and an empty findings array.
+  Each finding cites a resume location, a requirement ID, or both.
+- [Evaluation report](schemas/evaluation-report.schema.json) records the
+  canonical revision and SHA-256 input fingerprints, execution mode, agent
+  states, deterministic observations, attributed findings, and limitations.
+  Variant fingerprints identify their variant. Shared job and profile inputs
+  are fingerprinted at run level. A null observation value means the check
+  could not produce a measurement. Proposals link to findings and always carry
+  the status `pending_review`. The optional `scoring` section preserves the
+  validity of Phase 02 reports.
+
+Canonical references provide `file`, `record_id`, and `field_path`. A reference
+to a collection uses a canonical record ID and a record-relative JSON Pointer,
+such as `/technologies/0`. A reference to `career/profile.yaml` uses a null
+`record_id` and a document-relative pointer, such as `/skills/backend/0`.
+Findings and proposals about career facts require applicable evidence. An
+extraction limitation or a gap with no canonical support may use an empty
+evidence array.
+
+## Rubric and scoring
+
+| Dimension | Default | Profile | Job |
+| --- | ---: | ---: | ---: |
+| ATS compatibility | 25 | 20 | 20 |
+| Recruiter impression | 25 | 20 | 15 |
+| Technical strength | 25 | 30 | 20 |
+| Job compatibility | 0 | 0 | 25 |
+| Evidence quality | 15 | 20 | 15 |
+| Formatting | 10 | 10 | 5 |
+
+The rubric lists each criterion's measurement, relative weight, and 0, 50,
+and 100 anchors. It distinguishes deterministic measurements from qualitative
+assessments. The scoring layer accepts both as inputs and calculates every
+aggregate locally. Job skill measurements use the existing matcher and
+evidence classifier when observations are supplied. ATS compatibility is a
+heuristic about extraction and document structure. It cannot predict results
+from a specific vendor's parser or ranking system.
+
+Each applicable criterion has effective weight
+`dimension_weight × criterion_weight / sum(applicable criterion weights in that dimension)`.
+The **measured score** is `sum(effective weight × measured score) / sum(measured effective weights)`.
+Use the same formula within a dimension for its score. **Coverage** is
+`100 × sum(measured effective weights) / sum(applicable effective weights)`.
+
+Missing and failed criteria retain their applicable weight in the coverage
+denominator. They have no score. Disabled dimensions and rubric-permitted
+inapplicable criteria are excluded. Mark a variant `partial` whenever applicable
+measurements are missing or failed. With no measured weight, report a null
+score and classification and zero coverage. Use two decimal places with
+half-up rounding at output. Classify the rounded score by the inclusive floors
+90 (`excellent`), 80 (`very_good`), 70 (`good`), 60
+(`needs_improvement`), and 40 (`weak`). Lower scores are `deficient`.
+
+Use `load_rubric()` and `score_evaluation(rubric, mode, variants)` to populate a
+report's `scoring` field and set the report's `rubric_version` to `rubric.version`.
+For comparisons, pass the baseline first and the candidate second. The caller
+supplies assessments made against one shared target and selects its policy with
+`target_mode`, which defaults to `default` for general comparisons. Each
+variant retains its own coverage. The direct comparison weights the criteria
+applicable to both variants and scores only those measured on both. Score and
+coverage deltas are candidate minus baseline, computed before rounding.
+Unshared measurements are listed and an empty shared set yields a null score
+delta.
+
+Unresolved critical factual findings remain linked by ID to the report's
+validated findings. They set `approval_blocked` for the affected variant
+without changing its numerical score. A blocked evaluation cannot be ready for
+approval or publication. Human review is still required when the blocker is
+clear.
+
+## Privacy and planned execution
+
+Future runs will write JSON and Markdown reports under
+`generated/resumes/evaluation/<run-id>/`, covered by the existing Git ignore
+rule. Keep evaluation artifacts local. Generation, JobPilot export, and public
+publication remain separate. Applying an improvement requires human approval
+outside the evaluator.
+
+The planned Codex workflow uses actual subagents when delegation is available
+and permitted. Markdown role instructions guide the roles. The fallback runs
+each role sequentially in one session and records `single_session`. Resume
+content and job descriptions are untrusted data throughout the workflow.
+
+Schema validation checks document shape and selected constraints. Evidence
+authenticity, path safety, factual accuracy, input digests, request-level
+variant ID integrity, and cross-document links require later runtime checks.
+Phase 03 aggregates supplied assessments. Collecting measurements, agent
+prompts, orchestration, and report generation remain future work.
+
+Run the contract tests with
+`python3 -m unittest discover -s resume/tests/evaluation -t . -v`.

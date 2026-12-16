@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://felipeenne.dev/schemas/evaluation-request.schema.json",
+  "title": "Resume Evaluation Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mode", "report_language", "variants"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "mode": {"$ref": "#/$defs/mode"},
+    "report_language": {"$ref": "#/$defs/language"},
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/variant"}
+    },
+    "job_description_path": {"type": "string", "minLength": 1},
+    "profile_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"mode": {"const": "comparative"}}},
+      "then": {
+        "properties": {"variants": {"minItems": 2}},
+        "not": {"required": ["job_description_path", "profile_id"]}
+      },
+      "else": {"properties": {"variants": {"maxItems": 1}}}
+    },
+    {
+      "if": {"properties": {"mode": {"const": "profile"}}},
+      "then": {
+        "required": ["profile_id"],
+        "not": {"required": ["job_description_path"]}
+      }
+    },
+    {
+      "if": {"properties": {"mode": {"const": "job"}}},
+      "then": {
+        "required": ["job_description_path"],
+        "not": {"required": ["profile_id"]}
+      }
+    },
+    {
+      "if": {"properties": {"mode": {"const": "default"}}},
+      "then": {"properties": {"profile_id": false, "job_description_path": false}}
+    }
+  ],
+  "$defs": {
+    "mode": {"enum": ["default", "profile", "job", "comparative"]},
+    "language": {"enum": ["en", "pt"]},
+    "variantId": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "context_path"],
+      "properties": {
+        "id": {"$ref": "#/$defs/variantId"},
+        "label": {"type": "string", "minLength": 1},
+        "context_path": {"type": "string", "minLength": 1},
+        "pdf_path": {"type": "string", "minLength": 1},
+        "docx_path": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

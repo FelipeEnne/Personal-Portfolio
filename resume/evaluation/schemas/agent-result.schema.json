@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://felipeenne.dev/schemas/agent-result.schema.json",
+  "title": "Resume Evaluation Agent Result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "agent_role", "variant_id", "status", "findings",
+    "limitations", "evidence_references"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "agent_role": {"$ref": "#/$defs/agentRole"},
+    "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+    "status": {"$ref": "#/$defs/executionStatus"},
+    "findings": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/finding"}
+    },
+    "limitations": {"$ref": "#/$defs/limitations"},
+    "evidence_references": {"$ref": "#/$defs/evidenceReferences"}
+  },
+  "if": {"properties": {"status": {"const": "completed"}}},
+  "else": {
+    "properties": {"findings": {"maxItems": 0}, "limitations": {"minItems": 1}}
+  },
+  "$defs": {
+    "agentRole": {
+      "enum": ["ats", "recruiter", "technical", "job_match", "evidence", "improvement", "supervisor"]
+    },
+    "executionStatus": {"enum": ["completed", "failed", "skipped", "not_applicable"]},
+    "limitations": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "evidenceReferences": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/evidenceReference"}
+    },
+    "evidenceReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "record_id", "field_path"],
+      "properties": {
+        "file": {
+          "enum": [
+            "career/profile.yaml", "career/experience.yaml", "career/projects.yaml",
+            "career/education.yaml", "career/certifications.yaml"
+          ]
+        },
+        "record_id": {},
+        "field_path": {"type": "string", "pattern": "^(/([^~/]|~[01])+)+$"}
+      },
+      "if": {"properties": {"file": {"const": "career/profile.yaml"}}},
+      "then": {
+        "properties": {
+          "record_id": {"type": "null"},
+          "field_path": {"pattern": "^/(profile|skills)/"}
+        }
+      },
+      "else": {"properties": {"record_id": {"type": "string", "minLength": 1}}}
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "criterion", "severity", "rationale", "evidence_references"],
+      "anyOf": [{"required": ["resume_location"]}, {"required": ["requirement_id"]}],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "criterion": {"type": "string", "minLength": 1},
+        "severity": {"enum": ["info", "low", "medium", "high"]},
+        "rationale": {"type": "string", "minLength": 1},
+        "resume_location": {"type": "string", "minLength": 1},
+        "requirement_id": {"type": "string", "minLength": 1},
+        "evidence_references": {"$ref": "#/$defs/evidenceReferences"}
+      }
+    }
+  }
+}

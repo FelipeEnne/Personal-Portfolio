@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://felipeenne.dev/schemas/evaluation-report.schema.json",
+  "title": "Resume Evaluation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "mode", "report_language", "input_fingerprints",
+    "canonical_revision", "rubric_version", "execution_mode", "agent_states",
+    "observations", "validated_findings", "proposed_changes", "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "run_id": {"type": "string", "minLength": 1},
+    "mode": {"$ref": "evaluation-request.schema.json#/$defs/mode"},
+    "report_language": {"$ref": "evaluation-request.schema.json#/$defs/language"},
+    "input_fingerprints": {
+      "type": "array",
+      "contains": {"properties": {"kind": {"const": "context"}}, "required": ["kind"]},
+      "items": {"$ref": "#/$defs/fingerprint"}
+    },
+    "canonical_revision": {"$ref": "#/$defs/sha256"},
+    "rubric_version": {"type": "string", "minLength": 1},
+    "execution_mode": {"enum": ["subagents", "single_session"]},
+    "agent_states": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/agentState"}
+    },
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}},
+    "validated_findings": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/attributedFinding"}
+    },
+    "proposed_changes": {"type": "array", "items": {"$ref": "#/$defs/proposal"}},
+    "limitations": {"$ref": "agent-result.schema.json#/$defs/limitations"},
+    "scoring": {"$ref": "#/$defs/scoring"}
+  },
+  "if": {"properties": {"mode": {"const": "comparative"}}},
+  "then": {
+    "properties": {"scoring": {"properties": {
+      "variants": {"minItems": 2},
+      "comparison": {"type": "object"}
+    }}}
+  },
+  "else": {
+    "properties": {"scoring": {"properties": {
+      "variants": {"maxItems": 1},
+      "comparison": {"type": "null"}
+    }}}
+  },
+  "$defs": {
+    "percentage": {"type": "number", "minimum": 0, "maximum": 100},
+    "nullableScore": {"anyOf": [{"$ref": "#/$defs/percentage"}, {"type": "null"}]},
+    "scoreDelta": {"type": "number", "minimum": -100, "maximum": 100},
+    "measurementStatus": {"enum": ["measured", "not_measured", "not_applicable", "failed"]},
+    "uniqueIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weight_mode", "variants", "comparison"],
+      "properties": {
+        "weight_mode": {"enum": ["default", "profile", "job"]},
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"$ref": "#/$defs/variantScore"}
+        },
+        "comparison": {"anyOf": [{"$ref": "#/$defs/comparison"}, {"type": "null"}]}
+      }
+    },
+    "variantScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variant_id", "dimensions", "overall_score", "classification", "coverage",
+        "status", "critical_finding_ids", "approval_blocked"
+      ],
+      "properties": {
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "dimensions": {
+          "type": "object",
+          "required": [
+            "ats_compatibility", "recruiter_impression", "technical_strength",
+            "job_compatibility", "evidence_quality", "formatting"
+          ],
+          "maxProperties": 6,
+          "additionalProperties": {"$ref": "#/$defs/dimensionScore"}
+        },
+        "overall_score": {"$ref": "#/$defs/nullableScore"},
+        "classification": {
+          "enum": ["excellent", "very_good", "good", "needs_improvement", "weak", "deficient", null]
+        },
+        "coverage": {"$ref": "#/$defs/percentage"},
+        "status": {"enum": ["partial", "complete"]},
+        "critical_finding_ids": {"$ref": "#/$defs/uniqueIds"},
+        "approval_blocked": {"type": "boolean"}
+      },
+      "if": {"properties": {"critical_finding_ids": {"minItems": 1}}},
+      "then": {"properties": {"approval_blocked": {"const": true}}},
+      "else": {"properties": {"approval_blocked": {"const": false}}}
+    },
+    "dimensionScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weight", "score", "status", "coverage", "criteria"],
+      "properties": {
+        "weight": {"$ref": "#/$defs/percentage"},
+        "score": {"$ref": "#/$defs/nullableScore"},
+        "status": {"$ref": "#/$defs/measurementStatus"},
+        "coverage": {"$ref": "#/$defs/percentage"},
+        "criteria": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"$ref": "#/$defs/criterionScore"}
+        }
+      }
+    },
+    "criterionScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effective_weight", "score", "status"],
+      "properties": {
+        "effective_weight": {"$ref": "#/$defs/percentage"},
+        "score": {"$ref": "#/$defs/nullableScore"},
+        "status": {"$ref": "#/$defs/measurementStatus"}
+      },
+      "if": {"properties": {"status": {"const": "measured"}}},
+      "then": {"properties": {"score": {"$ref": "#/$defs/percentage"}}},
+      "else": {"properties": {"score": {"type": "null"}}}
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shared_criteria", "baseline_only_criteria", "candidate_only_criteria",
+        "baseline_score", "candidate_score", "score_delta", "coverage_delta"
+      ],
+      "properties": {
+        "shared_criteria": {"$ref": "#/$defs/uniqueIds"},
+        "baseline_only_criteria": {"$ref": "#/$defs/uniqueIds"},
+        "candidate_only_criteria": {"$ref": "#/$defs/uniqueIds"},
+        "baseline_score": {"$ref": "#/$defs/nullableScore"},
+        "candidate_score": {"$ref": "#/$defs/nullableScore"},
+        "score_delta": {"anyOf": [{"$ref": "#/$defs/scoreDelta"}, {"type": "null"}]},
+        "coverage_delta": {"$ref": "#/$defs/scoreDelta"}
+      }
+    },
+    "sha256": {"type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[0-9a-f]+$"},
+    "fingerprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "sha256"],
+      "properties": {
+        "kind": {"enum": ["context", "pdf", "docx", "job_description", "profile_config"]},
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      },
+      "if": {"properties": {"kind": {"enum": ["context", "pdf", "docx"]}}},
+      "then": {"required": ["variant_id"]},
+      "else": {"not": {"required": ["variant_id"]}}
+    },
+    "agentState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_role", "variant_id", "status"],
+      "properties": {
+        "agent_role": {"$ref": "agent-result.schema.json#/$defs/agentRole"},
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "status": {"$ref": "agent-result.schema.json#/$defs/executionStatus"}
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variant_id", "criterion", "value"],
+      "properties": {
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "criterion": {"type": "string", "minLength": 1},
+        "value": {"type": ["number", "string", "boolean", "null"]}
+      }
+    },
+    "attributedFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["agent_role", "variant_id", "finding"],
+      "properties": {
+        "agent_role": {"$ref": "agent-result.schema.json#/$defs/agentRole"},
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "finding": {"$ref": "agent-result.schema.json#/$defs/finding"}
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "variant_id", "finding_id", "target", "proposed_change",
+        "status", "evidence_references"
+      ],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "finding_id": {"type": "string", "minLength": 1},
+        "target": {"type": "string", "minLength": 1},
+        "proposed_change": {"type": "string", "minLength": 1},
+        "status": {"const": "pending_review"},
+        "evidence_references": {"$ref": "agent-result.schema.json#/$defs/evidenceReferences"}
+      }
+    }
+  }
+}

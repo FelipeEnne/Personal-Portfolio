@@ -1,0 +1,84 @@
+version: v1
+weights:
+  default: {ats_compatibility: 25, recruiter_impression: 25, technical_strength: 25, job_compatibility: 0, evidence_quality: 15, formatting: 10}
+  profile: {ats_compatibility: 20, recruiter_impression: 20, technical_strength: 30, job_compatibility: 0, evidence_quality: 20, formatting: 10}
+  job: {ats_compatibility: 20, recruiter_impression: 15, technical_strength: 20, job_compatibility: 25, evidence_quality: 15, formatting: 5}
+dimensions:
+  ats_compatibility:
+    extractable_sections:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: false
+      measure: Percentage of context sections with content whose headings and sample text survive extraction from the supplied artifact.
+      anchors: {0: No section survives, 50: Half of the sections survive, 100: All sections survive}
+    structured_fields:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: false
+      measure: Percentage of present contact fields and experience date ranges recoverable as text from the artifact.
+      anchors: {0: No field is recoverable, 50: Half of the fields are recoverable, 100: All fields are recoverable}
+  recruiter_impression:
+    opening_clarity:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: false
+      measure: Assess whether the title and summary communicate the professional focus and substantiate it with specific experience.
+      anchors: {0: Focus is unclear, 50: Focus is clear with generic support, 100: Focus is clear with specific support}
+    scanability:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: false
+      measure: Assess whether a reader can locate relevant roles and accomplishments from section order and bullet emphasis.
+      anchors: {0: Roles and accomplishments are hard to locate, 50: Roles are clear but relevant accomplishments are buried, 100: Relevant roles and accomplishments are easy to locate}
+  technical_strength:
+    implementation_detail:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: false
+      measure: Assess how often selected work explains what was implemented and how the technology was used.
+      anchors: {0: Technology names have no implementation detail, 50: Some selected work explains its implementation, 100: Key selected work consistently explains its implementation}
+    technical_scope:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: false
+      measure: Assess whether the resume makes the candidate's contribution and the scope of selected technical work clear.
+      anchors: {0: Contributions and scope are unclear, 50: Contributions are visible but scope varies in clarity, 100: Key contributions and their scope are clear}
+  job_compatibility:
+    required_coverage:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: false
+      measure: Percentage of resolved required skills supported by existing canonical matching and visible in the resume. Report unresolved requirements separately.
+      anchors: {0: No resolved required skill is shown with support, 50: Half are shown with support, 100: All are shown with support}
+    preferred_coverage:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: true
+      measure: Percentage of resolved preferred skills supported by existing canonical matching and visible in the resume. Inapplicable only when the posting has no preferred requirements.
+      anchors: {0: No resolved preferred skill is shown with support, 50: Half are shown with support, 100: All are shown with support}
+  evidence_quality:
+    claim_support:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: false
+      measure: Percentage of checked career claims backed by resolved canonical references after evidence validation.
+      anchors: {0: No checked claim has verified support, 50: Half have verified support, 100: All have verified support}
+    evidence_level_alignment:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: true
+      measure: Assess whether wording about experience reflects the canonical evidence level. Inapplicable only when there are no claims about experience level.
+      anchors: {0: Wording consistently overstates evidence, 50: Wording is accurate in some claims, 100: All relevant wording reflects the evidence level}
+  formatting:
+    a4_two_page_fit:
+      source: deterministic
+      weight: 1
+      allow_not_applicable: false
+      measure: Check A4 dimensions and a maximum of two pages on the actual PDF.
+      anchors: {0: Neither check passes, 50: One check passes, 100: Both checks pass}
+    layout_readability:
+      source: qualitative
+      weight: 1
+      allow_not_applicable: false
+      measure: Assess clipping and readability of headings and bullets in the rendered layout.
+      anchors: {0: Clipping or crowding obscures key content, 50: Content is legible with some crowded sections, 100: Headings and bullets are consistently legible without clipping}
