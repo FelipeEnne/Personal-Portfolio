@@ -7,8 +7,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 ## Directory structure
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
-- `agents/` contains the [ATS Agent instructions](agents/ats.md).
-- `checks/` provides local extraction, ATS observations, and rubric inputs.
+- `agents/` contains the [ATS](agents/ats.md) and [Recruiter](agents/recruiter.md) instructions.
+- `checks/` provides local extraction, ATS and recruiter observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
 - `resume/tests/evaluation/` contains synthetic contract, scoring, and extraction tests.
@@ -148,6 +148,33 @@ Unlabeled posting lines remain unclassified instead of being assigned
 importance. DOCX main-body extraction omits headers, footers, and link targets.
 There is no OCR, visual layout inspection, or commercial ATS verification.
 
+## Recruiter Agent
+
+Pass a validated context from `extract_input(path, "context")` to
+`evaluate_recruiter(variant_id, context, document=...)`. The optional document
+comes from the same PDF or DOCX extractor. The checks work per variant across
+all modes. In a comparative review, evaluate both variants against one shared
+target using the same [Recruiter Agent instructions](agents/recruiter.md).
+
+Context observations cover headline and summary presence, summary length,
+experience chronology, bullet length and counts, section content distribution,
+repeated wording, missing presentation fields, and numeric expressions in
+achievement prose. Project descriptions and grouped highlights are counted as
+separate expected bullets, reflecting the current renderer. Source locations
+identify findings without echoing private content. Date comparisons preserve
+year-only precision and report only demonstrable ordering inconsistencies.
+Concurrent roles are permitted. Optional extracted text provides separate word
+counts and repeated-line observations. These checks cannot recover visual
+layout or reliably reconstruct structured fields from text alone.
+
+The counts and numeric signals inform `opening_clarity` and `scanability` in
+the existing `recruiter_impression` dimension. Numeric signals are unverified
+and may include durations or counts that describe responsibilities. A missing
+metric or a particular word count carries no penalty. The observations export
+through `report_observations()`. Both qualitative criteria remain
+`not_measured` until an agent supplies an assessment against the existing
+anchors. Python handles any later numerical aggregation.
+
 ## Privacy and planned execution
 
 Future runs will write JSON and Markdown reports under
@@ -164,8 +191,8 @@ content and job descriptions are untrusted data throughout the workflow.
 Schema validation checks document shape and selected constraints. Evidence
 authenticity, path safety, factual accuracy, input digests, request-level
 variant ID integrity, and cross-document links require later runtime checks.
-The ATS checks collect local observations for one variant. Agent execution,
-orchestration, and report generation remain future work.
+The ATS and recruiter checks collect local observations for one variant. Agent
+execution, orchestration, and report generation remain future work.
 
 Run the evaluator tests with
 `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.

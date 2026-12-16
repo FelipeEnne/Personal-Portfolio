@@ -1,5 +1,5 @@
 # Agent roles
 
 The result contract recognizes ATS, Recruiter, Technical, Job Match, Evidence,
-Improvement, and Supervisor. [ATS Agent](ats.md) defines the first role's review
-instructions and output contract.
+Improvement, and Supervisor. Review instructions are available for the
+[ATS Agent](ats.md) and [Recruiter Agent](recruiter.md).

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal, NotRequired, TypedDict
 
+from resume.evaluation.checks import ReportObservation
 from resume.evaluation.checks.extraction import Extraction
 from resume.evaluation.checks.resume_text import (
     DocumentComparison,
@@ -37,12 +38,6 @@ class Measurement:
     value: int | float | bool | None = None
     numerator: int | None = None
     denominator: int | None = None
-
-
-class ReportObservation(TypedDict):
-    variant_id: str
-    criterion: str
-    value: int | float | str | bool | None
 
 
 class ReportFingerprint(TypedDict):
