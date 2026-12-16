@@ -2,5 +2,5 @@
 
 The result contract recognizes ATS, Recruiter, Technical, Job Match, Evidence,
 Improvement, and Supervisor. Review instructions are available for the
-[ATS Agent](ats.md), [Recruiter Agent](recruiter.md), and
-[Technical Agent](technical.md).
+[ATS Agent](ats.md), [Recruiter Agent](recruiter.md),
+[Technical Agent](technical.md), and [Job Match Agent](job_match.md).

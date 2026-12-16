@@ -7,8 +7,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 ## Directory structure
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
-- `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md), and
-  [Technical](agents/technical.md) instructions.
+- `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md),
+  [Technical](agents/technical.md), and [Job Match](agents/job_match.md) instructions.
 - `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
@@ -205,6 +205,43 @@ judge relevance and depth. A lexical match or record link cannot authenticate a
 claim or establish production experience, proficiency, years of experience,
 or seniority. Free prose is matched against known terms, and actual PDF or DOCX
 text verification remains with ATS extraction checks.
+
+## Job Match Agent
+
+Use `evaluate_job_match(request, variants, canonical, job=...)` with one
+posting extracted as `job_description` and a `JobMatchVariant` per request
+variant. Supply the validated resume context and its ATS and Technical
+observations. A comparative request uses one shared posting for both variants.
+Default, profile, and comparative reviews without a posting target are
+inapplicable. A requested but unreadable posting is reported as unavailable.
+
+Observations preserve requirement wording and stable IDs for required,
+preferred, responsibility, and unclassified lines, including ambiguous and
+unrecognized text. Existing job matching identifies canonical technology
+mentions. Technical observations also expose record-backed terms outside the
+profile inventory. Selected text may be ranked for review using the existing
+highlight ranking signal. This ranking cannot establish a qualification.
+
+Plain known skills and explicitly joined lists can be classified as
+`supported_and_visible`, `supported_but_omitted`, `partially_supported`, or
+`unsupported` where the evidence permits. Alternatives can be satisfied by
+one backed and visible option. Years, proficiency, production, seniority,
+education, and credential qualifiers need qualitative review even when a skill
+matches. Unknown or ambiguous lines remain `unclear` or `partially_supported`
+if there is relevant skill evidence. Unsupported means insufficient evidence
+in the available records. Career-wide support, selected evidence, context
+wording, and rendered-text visibility remain separate.
+
+Requirement-line counts include every line in their denominators, with
+separate counts for unclear and partial lines. They are diagnostic counts.
+The only numerical rubric inputs are the existing ATS `required_coverage`
+and `preferred_coverage` measurements, reused when their recognized skills
+represent the eligible requirements. Alternatives, qualifiers, or vocabulary
+disagreements that would distort these measurements leave the affected
+criterion unmeasured. Zero eligible skills produce no score. ATS coverage
+from a different posting is withheld. Embedded job metadata is checked against
+fresh analysis of the supplied posting and discrepancies are reported using
+field paths.
 
 ## Privacy and planned execution
 

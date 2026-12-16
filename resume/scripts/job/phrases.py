@@ -285,13 +285,18 @@ def is_section_boundary(line: str) -> bool:
 def append_section_item(
     sections: dict[str, list[str]], current_section: str | None, line: str
 ) -> None:
-    if current_section is None:
+    bucket = current_section or "unclassified"
+    if bucket not in sections:
         return
     if parse_labeled_value(line, (*TITLE_LABELS, *COMPANY_LABELS)):
         return
-    item = clean_list_item(line)
+    item = (
+        re.sub(r"^(?:[-*]|\d+[.)])\s+|^•\s*", "", line).strip()
+        if "unclassified" in sections
+        else clean_list_item(line)
+    )
     if item:
-        sections[current_section].append(item)
+        sections[bucket].append(item)
 
 
 def apply_job_line(
@@ -317,12 +322,15 @@ def empty_sections() -> dict[str, list[str]]:
 
 
 def parse_job_sections(
-    text: str,
+    text: str, *, preserve_requirements: bool = False,
 ) -> tuple[str | None, str | None, dict[str, list[str]]]:
+    """Read EN/PT posting sections. Use preserve_requirements=True for review lines."""
     nonempty = [line.strip() for line in text.splitlines() if line.strip()]
     title = inferred_leading_title(nonempty)
     company = None
     sections = empty_sections()
+    if preserve_requirements:
+        sections["unclassified"] = []
     current_section = None
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -331,6 +339,8 @@ def parse_job_sections(
         title, company, current_section = apply_job_line(
             title, company, sections, current_section, line
         )
+    if preserve_requirements:
+        return title, company, sections
     deduped = {
         name: deduplicate_requirements(values) for name, values in sections.items()
     }
