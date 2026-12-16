@@ -8,8 +8,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 
 - `schemas/` contains the request, agent result, and evaluation report contracts.
 - `agents/` contains the [ATS](agents/ats.md), [Recruiter](agents/recruiter.md),
-  [Technical](agents/technical.md), [Job Match](agents/job_match.md), and
-  [Evidence](agents/evidence.md) instructions.
+  [Technical](agents/technical.md), [Job Match](agents/job_match.md),
+  [Evidence](agents/evidence.md), and [Improvement](agents/improvement.md) instructions.
 - `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
@@ -281,6 +281,43 @@ decided claims, with the denominator and unresolved count reported separately.
 `evidence_level_alignment` remains unmeasured until qualitative assessment.
 Critical findings block approval independently of the score. Evaluation leaves
 resume content and publication separate.
+
+## Improvement Agent
+
+The Improvement Agent turns validated specialist findings into pending proposals
+for factual corrections, alignment with the evaluation target, and clearer
+presentation. Use `validate_proposals(report, contexts, snapshot)` with the
+evaluated contexts by variant ID and the canonical snapshot for that run. The
+report schema still reads legacy proposals. The runtime validator requires the
+actionable contract for new proposals.
+
+Each proposal includes a stable ID, related finding IDs, exact context target,
+original and proposed content, rationale, priority, affected rubric criteria,
+canonical evidence references, the canonical revision, and the variant and
+shared input fingerprints. The original content must match the evaluated
+context exactly. Record selections use complete ordered lists of canonical IDs
+within the same collection. The validator checks the supplied report and the
+same loaded context bytes. The report pins shared vacancy, profile, and
+rendered-document digests for the run.
+
+| Operation | Allowed proposal |
+| --- | --- |
+| `rewrite`, `replace`, `shorten`, `clarify` | Headline, summary, experience or project highlights, or project description. Wording must match scoped localized canonical text or a complete sentence excerpt. The headline must match the localized canonical profile title. |
+| `reorder` | An exact permutation of existing skill groups, skills in a group, highlights, or selected career record IDs. |
+| `add_supported` | Add record-backed skills from the canonical group, complete canonical highlights from the same record, or selected canonical experiences or projects. Preserve existing order. |
+| `remove` | Remove a highlight or select an ordered subset of a supported collection. |
+| `replace` for selections | Replace selected experiences or projects with IDs resolved in the same canonical collection. |
+| `request_review` | Record a concern at an approved location with the original content and a null proposed value. Approved factual fields such as employment dates are review-only. |
+
+Validation rejects unknown or cross-variant findings, stale fingerprints,
+invalid canonical references, overlapping proposals, protected field edits,
+and command or path patterns in new wording and rationale. Material Evidence
+findings must stay linked to corrections, and critical IDs remain untouched.
+Free-form factual rewrites, ambiguous corrections, and changes beyond the
+approved presentation targets require human review. Even a valid excerpt can
+change what a reader infers. Accepted proposals remain `pending_review`, and
+the validator provides no application or publication operation. A score stays
+attached to its evaluated input version. Hypothetical gains are excluded.
 
 ## Privacy and planned execution
 

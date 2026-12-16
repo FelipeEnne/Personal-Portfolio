@@ -196,6 +196,12 @@
       }
     },
     "proposal": {
+      "oneOf": [
+        {"$ref": "#/$defs/legacyProposal"},
+        {"$ref": "#/$defs/actionableProposal"}
+      ]
+    },
+    "legacyProposal": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -211,6 +217,53 @@
         "status": {"const": "pending_review"},
         "evidence_references": {"$ref": "agent-result.schema.json#/$defs/evidenceReferences"}
       }
+    },
+    "actionableProposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "variant_id", "finding_ids", "operation", "target", "original_content",
+        "proposed_content", "rationale", "evidence_references", "priority",
+        "affected_criteria", "input_fingerprints", "canonical_revision", "status"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$", "maxLength": 96},
+        "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+        "finding_ids": {"$ref": "#/$defs/uniqueIds", "minItems": 1, "maxItems": 24},
+        "operation": {
+          "enum": ["rewrite", "reorder", "add_supported", "remove", "replace", "shorten", "clarify", "request_review"]
+        },
+        "target": {"type": "string", "minLength": 1, "maxLength": 160},
+        "original_content": {"$ref": "#/$defs/proposalContent"},
+        "proposed_content": {"anyOf": [{"$ref": "#/$defs/proposalContent"}, {"type": "null"}]},
+        "rationale": {"type": "string", "pattern": "\\S", "maxLength": 2000},
+        "evidence_references": {
+          "$ref": "agent-result.schema.json#/$defs/evidenceReferences",
+          "maxItems": 32
+        },
+        "priority": {"enum": ["critical", "high", "medium", "low"]},
+        "affected_criteria": {"$ref": "#/$defs/uniqueIds", "minItems": 1, "maxItems": 16},
+        "input_fingerprints": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/fingerprint"}
+        },
+        "canonical_revision": {"$ref": "#/$defs/sha256"},
+        "status": {"const": "pending_review"}
+      }
+    },
+    "proposalContent": {
+      "anyOf": [
+        {"type": "string", "maxLength": 8000},
+        {"type": ["boolean", "null"]},
+        {
+          "type": "array",
+          "maxItems": 100,
+          "items": {"type": "string", "minLength": 1, "maxLength": 8000}
+        }
+      ]
     }
   }
 }
