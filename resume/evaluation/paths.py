@@ -8,6 +8,7 @@ import stat
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
+from uuid import uuid4
 
 
 OUTPUT = ("generated", "resumes", "evaluation")
@@ -126,3 +127,63 @@ def read_output(root: Path, run_id: str, filename: str, maximum: int) -> bytes:
     if len(payload) > maximum:
         raise BoundaryError("Agent result exceeds the configured byte limit.")
     return payload
+
+
+def _unused(directory: int, filename: str) -> None:
+    try:
+        os.stat(filename, dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    raise FileExistsError(filename)
+
+
+def _stage_report(directory: int, filename: str, payload: bytes) -> None:
+    fd = os.open(
+        filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
+        dir_fd=directory,
+    )
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except OSError:
+        os.unlink(filename, dir_fd=directory)
+        raise
+
+
+def _publish_pair(directory: int, payloads: dict[str, bytes]) -> None:
+    for filename in payloads:
+        _unused(directory, filename)
+    staged: dict[str, str] = {}
+    published: list[str] = []
+    try:
+        for filename, payload in payloads.items():
+            temporary = f".{filename}.{uuid4().hex}.tmp"
+            _stage_report(directory, temporary, payload)
+            staged[filename] = temporary
+        for filename, temporary in staged.items():
+            os.link(temporary, filename, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
+            published.append(filename)
+        os.fsync(directory)
+    except OSError:
+        for filename in published:
+            os.unlink(filename, dir_fd=directory)
+        raise
+    finally:
+        for temporary in staged.values():
+            try:
+                os.unlink(temporary, dir_fd=directory)
+            except FileNotFoundError:
+                pass
+
+
+def write_report_pair(root: Path, run_id: str, json_bytes: bytes, markdown: bytes) -> tuple[Path, Path]:
+    """Write the private pair without overwrite, publishing its JSON manifest last."""
+    parts = output_parts(run_id, "report.json")
+    try:
+        with _directory(root, parts[:-1], create=True) as directory:
+            _publish_pair(directory, {"report.md": markdown, "report.json": json_bytes})
+    except OSError:
+        raise BoundaryError("Could not write the report pair to unused private output paths.") from None
+    return root.joinpath(*parts), root.joinpath(*parts[:-1], "report.md")

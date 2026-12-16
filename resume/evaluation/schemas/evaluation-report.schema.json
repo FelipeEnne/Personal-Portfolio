@@ -23,6 +23,42 @@
     "rubric_version": {"type": "string", "minLength": 1},
     "execution_mode": {"enum": ["deterministic", "subagents", "single_session", "mixed"]},
     "execution_strategy": {"enum": ["quick", "standard", "deep"]},
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["variant_id", "label"],
+        "properties": {
+          "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+          "label": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"enum": ["default", "profile", "job"]},
+        "label": {"type": "string", "minLength": 1},
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "wording"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "wording": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
     "agent_states": {
       "type": "array",
       "uniqueItems": true,

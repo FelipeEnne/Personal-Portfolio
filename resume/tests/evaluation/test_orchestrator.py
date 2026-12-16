@@ -100,6 +100,18 @@ class EvaluationRunTests(TestCase):
                 if mode == "comparative":
                     self.assertEqual(report["scoring"]["weight_mode"], "job")
                     self.assertEqual(list(run.prepared.variants), ["en", "pt"])
+                path = run.save_report()
+                saved = json.loads(path.read_bytes())
+                self.assertEqual(saved["scoring"], report["scoring"])
+                self.assertEqual(saved["input_fingerprints"], report["input_fingerprints"])
+                self.assertEqual(saved["target"]["kind"], "job" if mode == "comparative" else mode)
+                markdown = path.with_suffix(".md").read_text(encoding="utf-8")
+                self.assertIn("Nenhum agente qualitativo foi executado.", markdown)
+                if mode in {"job", "comparative"}:
+                    self.assertIn("Classificação dos requisitos da vaga", markdown)
+                    self.assertIn("GraphQL", markdown)
+                if mode == "comparative":
+                    self.assertIn("Portuguese", markdown)
 
     def test_standard_runs_selected_specialist_in_sequential_session(self) -> None:
         run = self.run_with(policy=ExecutionPolicy("standard", specialists=("recruiter", "job_match")))
@@ -279,6 +291,12 @@ class EvaluationRunTests(TestCase):
         self.assertTrue(report["scoring"]["variants"][0]["approval_blocked"])
         self.assertEqual(report["consolidation"][0]["weaknesses"][0], blockers[0]["id"])
         self.assertEqual(report["proposed_changes"][0]["status"], "pending_review")
+        path = run.save_report()
+        saved = json.loads(path.read_bytes())
+        self.assertEqual(saved["proposed_changes"], report["proposed_changes"])
+        markdown = path.with_suffix(".md").read_text(encoding="utf-8")
+        self.assertIn("Bloqueios factuais críticos", markdown)
+        self.assertIn("Pendente de revisão", markdown)
 
     def test_input_and_output_boundaries_reject_symlinks_and_overwrites(self) -> None:
         invalid = self.request()

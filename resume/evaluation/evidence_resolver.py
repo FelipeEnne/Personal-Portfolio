@@ -201,6 +201,28 @@ def _record_field(key: str, path: tuple[str, ...]) -> bool:
     )
 
 
+def _reference_scope(reference: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+    if not isinstance(reference, Mapping) or set(reference) != {"file", "record_id", "field_path"}:
+        raise EvidenceResolutionError("Expected file, record_id, and field_path fields.")
+    filename = reference["file"]
+    if not isinstance(filename, str) or filename not in _FILES:
+        raise EvidenceResolutionError("Expected one of the five canonical career YAML paths.")
+    key = _FILES[filename]
+    parts = _parts(reference["field_path"])
+    record_id = reference["record_id"]
+    if key == "profile":
+        if record_id is None and _profile_field(parts):
+            return filename, parts
+    elif isinstance(record_id, str) and record_id.strip() and _record_field(key, parts):
+        return filename, parts
+    raise EvidenceResolutionError("Expected an approved evidence field and record reference.")
+
+
+def validate_reference_scope(reference: Mapping[str, object]) -> None:
+    """Check field privacy without reading the snapshot, e.g. for a project /name."""
+    _reference_scope(reference)
+
+
 def _step(value: object, token: str) -> object:
     if isinstance(value, dict) and token in value:
         return value[token]
@@ -254,17 +276,11 @@ class CanonicalSnapshot:
         if expected_revision != self._revision:
             raise EvidenceResolutionError("Stale canonical revision; expected the evaluation snapshot digest.")
 
-    def _reference_root(
-        self, key: str, record_id: object, parts: tuple[str, ...],
-    ) -> dict[str, object]:
+    def _reference_root(self, key: str, record_id: object) -> dict[str, object]:
         if key == "profile":
-            if record_id is not None or not _profile_field(parts):
-                raise EvidenceResolutionError("Expected an explicit profile title, summary, or skill item with null record ID.")
             return self._payload[key]
         if not isinstance(record_id, str) or record_id not in self._records[key]:
             raise EvidenceResolutionError(f"Unknown evidence record ID for {CANONICAL_FILES[key]!r}.")
-        if not _record_field(key, parts):
-            raise EvidenceResolutionError(f"Expected an approved record field for {CANONICAL_FILES[key]!r}.")
         return self._records[key][record_id]
 
     def resolve(
@@ -273,16 +289,13 @@ class CanonicalSnapshot:
     ) -> ResolvedEvidence:
         """Resolve one reference against its run revision, e.g. a project /name."""
         self.require_revision(expected_revision)
-        if not isinstance(reference, Mapping) or set(reference) != {"file", "record_id", "field_path"}:
-            raise EvidenceResolutionError("Expected file, record_id, and field_path fields.")
-        filename, record_id, pointer = reference["file"], reference["record_id"], reference["field_path"]
-        if not isinstance(filename, str) or filename not in _FILES:
-            raise EvidenceResolutionError("Expected one of the five canonical career YAML paths.")
+        filename, parts = _reference_scope(reference)
+        record_id, pointer = reference["record_id"], reference["field_path"]
         fingerprint = self._fingerprints[filename]
         if expected_fingerprint is not None and fingerprint != expected_fingerprint:
             raise EvidenceResolutionError("Stale canonical file fingerprint; expected the snapshot digest.")
-        key, parts = _FILES[filename], _parts(pointer)
-        root = self._reference_root(key, record_id, parts)
+        key = _FILES[filename]
+        root = self._reference_root(key, record_id)
         checked = CanonicalReference(
             file=filename, record_id=cast(str | None, record_id), field_path=cast(str, pointer)
         )

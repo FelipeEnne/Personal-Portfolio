@@ -14,6 +14,7 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 - `checks/` provides local extraction, deterministic observations, and rubric inputs.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
+- `report.py` renders the finalized evaluation as JSON and localized Markdown.
 - `resume/tests/evaluation/` contains synthetic contract, scoring, and extraction tests.
 
 ## Evaluation modes
@@ -45,8 +46,8 @@ Use the Draft 2020-12 validators with all three schemas registered locally by
   Variant fingerprints identify their variant. Shared job and profile inputs
   are fingerprinted at run level. A null observation value means the check
   could not produce a measurement. Proposals link to findings and always carry
-  the status `pending_review`. The optional `scoring` section preserves the
-  validity of Phase 02 reports.
+  the status `pending_review`. Optional scoring, variant labels, and target
+  metadata preserve compatibility with earlier reports.
 
 Canonical references provide `file`, `record_id`, and `field_path`. A reference
 to a collection uses a canonical record ID and a record-relative JSON Pointer,
@@ -345,8 +346,8 @@ extracted output. Optional missing or unreadable artifacts leave extraction
 measurements unavailable. Required invalid contexts or targets stop
 preparation.
 
-Run Quick with a JSON request on stdin. By default it emits JSON to stdout.
-Pass `--save` to write the report only to the private run directory.
+Run Quick with a JSON request on stdin. By default it emits report JSON to
+stdout. Pass `--save` to write both formats and print the path to `report.json`.
 
 ```bash
 python3 -B -m resume.evaluation.orchestrator --save < request.json
@@ -390,8 +391,8 @@ python3 -B -m resume.evaluation.orchestrator --save < request.json
    Do not paste agent text into executable Python.
 4. Finish the specialist stage before calling `run.advance()`. Repeat
    packet and ingest for the enabled Improvement stage, then for Supervisor
-   after the next advance. Call `run.save_report()` to validate and save the
-   final report. `run.finalize()` returns the structured report without writing
+   after the next advance. Call `run.save_report()` to validate and save both
+   report formats. `run.finalize()` returns the structured report without writing
    it. Closing or finalizing a stage marks outstanding packets with missing
    results as failed and unrequested passes as skipped. It never fabricates
    a completed review.
@@ -423,20 +424,39 @@ them accordingly. The controller must supply truthful delivery receipts and
 enforce its host's read-only role access. No token or cost statistics are
 estimated.
 
-### Private output and limitations
+### Reports and private output
 
-Packets and structured reports are written only under
-`generated/resumes/evaluation/<run-id>/`, an ignored directory. The
-orchestrator creates new JSON files without overwriting prior outputs. It
-excludes structured contact fields, raw document extracts, private notes, and
-unrelated career records from agent packets. Job excerpts, resume wording,
-canonical field values, and returned JSON are still untrusted text.
+The ignored directory `generated/resumes/evaluation/<run-id>/` holds packets,
+`report.json`, and `report.md`. Both reports use the finalized result and
+preserve its run ID, fingerprints, canonical revision, rubric version, scores,
+and coverage. Markdown localizes headings and statuses in English or Portuguese
+and keeps finding wording and evidence attribution. It includes observations,
+agent states, findings, blockers, pending proposals, and limitations when
+applicable. Executive summaries draw only from validated linked findings.
+Quick reports identify deterministic execution and leave qualitative criteria
+unmeasured.
 
-Generation, JobPilot export, and public publication remain separate. Reports
-retain canonical consistency checks rather than independent factual
-verification. Layout and other unmeasured criteria stay unavailable.
-There is no approval implementation, automated proposal application, or
-Markdown report rendering in this phase.
+Comparative reports display labeled variants side by side under the shared
+target and rubric. They show criteria measured on just one variant and report
+score deltas only from the existing shared-criterion comparison. Unresolved
+critical blockers remain visible for each variant.
+
+Both files are rendered and staged before their final names are created, with
+`report.json` published last. A write failure rolls back files created by that
+attempt. If either final name already exists, a repeat fails without replacing
+it. Abrupt interruption can leave a staged file or a lone Markdown file. Use
+a new run ID in that case.
+
+Reports omit structured contacts, raw extracts, and unrelated canonical data.
+The renderer rejects references to private canonical fields, redacts common
+contact and credential patterns and labeled private notes, and escapes raw
+HTML, Markdown syntax, and automatic links in display text. Free prose
+filtering is pattern-based. Report data should remain private.
+
+Canonical consistency checks establish consistency with the evaluation
+snapshot. Layout and other unmeasured criteria stay unavailable. ATS scores
+are heuristic estimates. The reports preserve pending human review and stay
+separate from approval, proposal application, generation, and publication.
 
 Run the evaluator tests with
 `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.

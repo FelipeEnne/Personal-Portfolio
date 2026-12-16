@@ -19,6 +19,7 @@ from resume.evaluation.paths import BoundaryError, output_parts, read_output, wr
 from resume.evaluation.prepare import PreparedEvaluation, PreparedVariant, prepare_evaluation
 from resume.evaluation.proposal_targets import ProposalValidationError
 from resume.evaluation.proposals import validate_proposals
+from resume.evaluation.report import render_json, write_reports
 from resume.evaluation.scoring import Assessment, VariantAssessment, score_evaluation
 
 
@@ -293,6 +294,27 @@ class EvaluationRun:
             "proposal_ids": [item["id"] for item in self._proposals if item["variant_id"] == variant_id],
         }
 
+    def _report_metadata(self) -> dict[str, object]:
+        target: dict[str, object] = {"kind": self.prepared.target_mode}
+        if self.prepared.target_mode == "profile":
+            target["label"] = self._report_text(self.prepared.profile["title"])
+        if self.prepared.target_mode == "job":
+            first = next(iter(self.prepared.variants.values()))
+            target["requirements"] = [
+                {"id": row.requirement.id, "wording": self._report_text(row.requirement.wording)}
+                for row in first.job_match.requirements
+            ]
+        variants = [
+            {"variant_id": row["id"], "label": self._report_text(row["label"])}
+            for row in cast(list[dict[str, str]], self.prepared.request["variants"])
+        ]
+        return {"variants": variants, "target": target}
+
+    def _report_text(self, value: str) -> str:
+        for variant in self.prepared.variants.values():
+            value = redact(value, variant)
+        return value
+
     def _report(self) -> dict[str, object]:
         mode = cast(str, self.prepared.request["mode"])
         delivery = _execution_mode(set().union(*(state.deliveries for state in self._states.values())))
@@ -305,6 +327,7 @@ class EvaluationRun:
             for checks in variant.checks().values() for row in checks.report_observations()
         ]
         return {
+            **self._report_metadata(),
             "schema_version": "1.0.0", "run_id": self.run_id, "mode": mode,
             "report_language": self.prepared.request["report_language"],
             "input_fingerprints": self.prepared.fingerprints(),
@@ -343,14 +366,14 @@ class EvaluationRun:
         return deepcopy(report)
 
     def save_report(self) -> Path:
-        """Finalize and save report.json under this run's private output directory."""
-        return write_output(self.prepared.root, self.run_id, "report.json", wire(self.finalize()))
+        """Save both private reports and return the path to report.json."""
+        return write_reports(self.prepared.root, self.finalize())[0]
 
 
 def main() -> int:
     """Run standalone Quick evaluation from a JSON request on standard input."""
     parser = argparse.ArgumentParser(description=main.__doc__)
-    parser.add_argument("--save", action="store_true", help="Write the JSON report to its private run directory.")
+    parser.add_argument("--save", action="store_true", help="Write JSON and Markdown reports to the private run directory.")
     args = parser.parse_args()
     payload = sys.stdin.buffer.read(65537)
     try:
@@ -360,7 +383,7 @@ def main() -> int:
         if args.save:
             print(run.save_report())
         else:
-            print(wire(run.finalize()).decode("utf-8"))
+            print(render_json(run.finalize()), end="")
     except (ValueError, OSError, RecursionError):
         print("Evaluation failed. Check the request, input locations, and canonical snapshot.", file=sys.stderr)
         return 1
