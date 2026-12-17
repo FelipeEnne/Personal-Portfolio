@@ -13,10 +13,10 @@ default_resume:
 
     max_highlights:
       freelance: 3
-      stays: 3
-      edsx: 2
-      embraer: 2
-      kuadro: 2
+      stays: 2
+      edsx: 1
+      embraer: 1
+      kuadro: 1
       usp-teaching-assistant: 1
 
   education:
@@ -29,18 +29,21 @@ default_resume:
 
   projects:
     include:
+      - resume-evaluator
+      - gaming-video-crew
       - ragchallenge-os-sertoes
-      - salesforce-data360-customer-intelligence
 
     max_highlights_per_project: 2
 
     max_highlights_by_language:
       en:
+        resume-evaluator: 1
+        gaming-video-crew: 1
         ragchallenge-os-sertoes: 1
-        salesforce-data360-customer-intelligence: 1
       pt:
+        resume-evaluator: 1
+        gaming-video-crew: 1
         ragchallenge-os-sertoes: 1
-        salesforce-data360-customer-intelligence: 1
 
   skills:
     include_groups:
@@ -49,12 +52,26 @@ default_resume:
       - frontend
       - databases
       - cloud
-      - data_engineering
-      - data_visualization
       - testing
       - devops
       - integrations
       - artificial_intelligence
+
+    include_items:
+      artificial_intelligence:
+        - Agentic AI
+        - Multi-Agent Systems
+        - CrewAI
+        - AI Coding Agents (Cursor, OpenAI Codex, Claude)
+        - MCP
+        - RAG
+        - Reranking
+        - Prompt Engineering
+        - Context Engineering
+        - Guardrails
+        - LLM Evaluation
+        - Multimodal AI
+        - Fine-tuning
 
     exclude_groups:
       - code_quality

@@ -171,6 +171,51 @@ def positive_integer(value: object, path: str) -> int:
     return value
 
 
+def validate_selected_skill_items(
+    category: str, value: object, canonical_items: object
+) -> list[str]:
+    path = f"default_resume.skills.include_items.{category}"
+    selected = string_list(value, path)
+    if not selected:
+        raise CareerDataError(f"{path} must not be empty")
+    if len(selected) != len(set(selected)):
+        raise CareerDataError(f"{path} contains duplicate skills")
+    canonical = string_list(canonical_items, f"profile.yaml.skills.{category}")
+    unknown = sorted(set(selected) - set(canonical))
+    if unknown:
+        raise CareerDataError(
+            f"{path} references unknown canonical skills: {', '.join(unknown)}"
+        )
+    return selected
+
+
+def skill_item_selections(
+    value: object, skills: dict[str, object], selected_categories: list[str]
+) -> dict[str, list[str]]:
+    path = "default_resume.skills.include_items"
+    selections = require_mapping(value, path)
+    categories = {
+        require_string(category, f"{path} category") for category in selections
+    }
+    unknown = sorted(categories - skills.keys())
+    if unknown:
+        raise CareerDataError(
+            f"{path} references unknown canonical categories: {', '.join(unknown)}"
+        )
+    unselected = sorted(categories - set(selected_categories))
+    if unselected:
+        raise CareerDataError(
+            f"{path} references categories not selected by include_groups: "
+            + ", ".join(unselected)
+        )
+    return {
+        category: validate_selected_skill_items(
+            category, selections[category], skills[category]
+        )
+        for category in categories
+    }
+
+
 def build_experiences(
     data: object, language: str, policy: object
 ) -> list[dict[str, object]]:
@@ -398,11 +443,16 @@ def build_context(
             + ", ".join(overlap)
         )
 
+    selected_items = skill_item_selections(
+        skill_policy.get("include_items", {}), skills, included_skill_groups
+    )
+
     skill_groups = []
     for category in included_skill_groups:
         values = skills[category]
+        canonical_items = string_list(values, f"profile.yaml.skills.{category}")
         skill_groups.append(
-            {"id": category, "items": string_list(values, f"profile.yaml.skills.{category}")}
+            {"id": category, "items": selected_items.get(category, canonical_items)}
         )
 
     return {

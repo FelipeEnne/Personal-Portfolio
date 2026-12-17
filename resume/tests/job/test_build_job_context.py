@@ -130,14 +130,15 @@ class BuildJobContextTests(unittest.TestCase):
         self.assertIn("GitHub", matched)
         self.assertIn("pytest", matched)
         self.assertIn("GitHub Actions", matched)
-        self.assertEqual(self.evidence_for(context, "pytest")["level"], "project")
+        pytest_evidence = self.evidence_for(context, "pytest")
+        self.assertEqual(pytest_evidence["level"], "professional")
+        self.assertIn("freelance", pytest_evidence["source_ids"])
         self.assertEqual(
             self.evidence_for(context, "GitHub Actions")["level"], "project"
         )
         self.assertTrue(
             all(
-                "pytest" not in experience["technologies"]
-                and "GitHub Actions" not in experience["technologies"]
+                "GitHub Actions" not in experience["technologies"]
                 for experience in context["experiences"]
             )
         )

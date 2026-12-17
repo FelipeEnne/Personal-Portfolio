@@ -19,13 +19,24 @@ default_portfolio:
       - MongoDB
       - Amazon Web Services (AWS)
       - Cloud Computing
-      - Cloud Platforms
-      - Cloud Services
       - Salesforce
       - Docker
       - Git
       - GraphQL
       - REST APIs
+      - Agentic AI
+      - Multi-Agent Systems
+      - CrewAI
+      - AI Coding Agents (Cursor, OpenAI Codex, Claude)
+      - MCP
+      - RAG
+      - Reranking
+      - Prompt Engineering
+      - Context Engineering
+      - Guardrails
+      - LLM Evaluation
+      - Multimodal AI
+      - Fine-tuning
 
   education:
     include:
@@ -38,6 +49,10 @@ default_portfolio:
 
   projects:
     include:
+      - resume-evaluator
+      - gaming-video-crew
+      - ragchallenge-os-sertoes
+      - bertimbau-customer-message-classification
       - salesforce-data360-customer-intelligence
       - github-activity-lakehouse
       - audiobook-production-automation
@@ -46,6 +61,18 @@ default_portfolio:
       - climbing-the-volcano
 
     presentation:
+      resume-evaluator:
+        image: null
+
+      gaming-video-crew:
+        image: null
+
+      ragchallenge-os-sertoes:
+        image: null
+
+      bertimbau-customer-message-classification:
+        image: null
+
       salesforce-data360-customer-intelligence:
         image: "assets/image/salesforce-data360-customer-intelligence.png"
 
