@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 from collections.abc import Iterable
 from typing import cast
 
 from resume.evaluation.evidence_resolver import EvidenceResolutionError
+from resume.evaluation.contracts import wire
 from resume.evaluation.prepare import PreparedEvaluation, PreparedVariant
+from resume.evaluation.privacy import redact_private_text
 
 
 ROLE_CRITERIA = {
@@ -22,9 +23,7 @@ ROLE_CRITERIA = {
     "supervisor": (),
 }
 SPECIALISTS = tuple(ROLE_CRITERIA)[:5]
-_EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 _URL = re.compile(r"(?:https?://|www\.|mailto:|file://)\S+", re.IGNORECASE)
-_PHONE = re.compile(r"(?<!\w)(?:\+\s*)?(?:\(?\d{1,3}\)?[ .-]?)?\(?\d{2,3}\)?[ .-]?\d{4,5}[ .-]?\d{4}(?!\w)")
 _PUBLIC_FIELDS = {
     "skills": ("items",),
     "experiences": ("role", "company", "start_date", "end_date", "current", "technologies", "highlights"),
@@ -34,27 +33,22 @@ _PUBLIC_FIELDS = {
 }
 
 
-def wire(value: object) -> bytes:
-    """Serialize bounded evaluator data deterministically, e.g. wire(packet)."""
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8")
-
-
 def redact(text: str, variant: PreparedVariant) -> str:
     """Remove known contact values and common contact patterns from packet text."""
     context = variant.context.context or {}
     contacts = cast(dict[str, object], context.get("contact", {}))
     identity = cast(dict[str, object], context.get("candidate", {}))
-    values = (*contacts.values(), identity.get("name"))
+    values = (*contacts.values(), identity.get("name"), identity.get("location"))
     for value in values:
         if isinstance(value, str) and value:
             text = re.sub(re.escape(value), "[redacted]", text, flags=re.IGNORECASE)
-    return _PHONE.sub("[redacted]", _URL.sub("[redacted]", _EMAIL.sub("[redacted]", text)))
+    return _URL.sub("[redacted]", redact_private_text(text))
 
 
 def _clean(value: object, variant: PreparedVariant) -> object:
     if isinstance(value, str):
         return redact(value, variant)
-    if isinstance(value, list):
+    if isinstance(value, (list, tuple)):
         return [_clean(item, variant) for item in value]
     if isinstance(value, dict):
         return {key: _clean(item, variant) for key, item in value.items()}
@@ -138,7 +132,11 @@ def _append(
 ) -> None:
     collection = cast(list[object], packet[name])
     for row in rows:
-        collection.append(_clean(row, variant))
+        cleaned = _clean(row, variant)
+        if name == "evidence" and isinstance(row, dict) and isinstance(cleaned, dict):
+            if row["reference"] != cleaned["reference"]:
+                continue
+        collection.append(cleaned)
         if len(wire(packet)) > budget:
             collection.pop()
             packet["truncated"] = True

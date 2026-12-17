@@ -21,7 +21,7 @@
     },
     "canonical_revision": {"$ref": "#/$defs/sha256"},
     "rubric_version": {"type": "string", "minLength": 1},
-    "execution_mode": {"enum": ["deterministic", "subagents", "single_session", "mixed"]},
+    "execution_mode": {"enum": ["deterministic", "subagents", "single_session", "mocked", "mixed"]},
     "execution_strategy": {"enum": ["quick", "standard", "deep"]},
     "variants": {
       "type": "array",
@@ -229,7 +229,7 @@
         "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
         "status": {"$ref": "agent-result.schema.json#/$defs/executionStatus"},
         "attempts": {"type": "integer", "minimum": 0},
-        "execution_mode": {"enum": ["subagents", "single_session", "mixed"]},
+        "execution_mode": {"enum": ["subagents", "single_session", "mocked", "mixed"]},
         "reason": {"type": "string", "minLength": 1}
       }
     },

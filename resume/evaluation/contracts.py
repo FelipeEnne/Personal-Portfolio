@@ -7,7 +7,10 @@ from jsonschema import Draft202012Validator, RefResolver
 
 
 SCHEMA_DIR = Path(__file__).with_name("schemas")
-_NAMES = ("evaluation-request", "agent-result", "evaluation-report")
+_NAMES = (
+    "evaluation-request", "agent-result", "evaluation-report",
+    "review-decision", "revision-manifest",
+)
 
 
 class ContractError(ValueError):
@@ -27,7 +30,17 @@ def _invalid_constant(value: str) -> None:
 
 def parse_json(payload: str | bytes) -> object:
     """Read JSON without duplicate keys or non-finite constants."""
-    return json.loads(payload, object_pairs_hook=_unique_keys, parse_constant=_invalid_constant)
+    value = json.loads(payload, object_pairs_hook=_unique_keys, parse_constant=_invalid_constant)
+    try:
+        wire(value)
+    except (ValueError, RecursionError):
+        raise ContractError("Expected finite JSON values and valid Unicode text.") from None
+    return value
+
+
+def wire(value: object) -> bytes:
+    """Serialize evaluator data deterministically, for example wire(packet)."""
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False).encode("utf-8")
 
 
 class _OfflineResolver(RefResolver):

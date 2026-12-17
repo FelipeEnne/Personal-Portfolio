@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://felipeenne.dev/schemas/revision-manifest.schema.json",
+  "title": "Reviewed Resume Revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "revision_id", "run_id", "variant_id", "report_sha256",
+    "original_context_sha256", "canonical_revision", "rubric_version", "proposal_ids",
+    "applied_proposal_ids", "decisions", "status", "rendering", "reevaluation_required"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "revision_id": {"type": "string", "pattern": "^revision-[a-f0-9]{64}$"},
+    "run_id": {"$ref": "review-decision.schema.json#/properties/run_id"},
+    "variant_id": {"$ref": "evaluation-request.schema.json#/$defs/variantId"},
+    "report_sha256": {"$ref": "#/$defs/digest"},
+    "original_context_sha256": {"$ref": "#/$defs/digest"},
+    "canonical_revision": {"$ref": "#/$defs/digest"},
+    "rubric_version": {"type": "string", "minLength": 1},
+    "proposal_ids": {"$ref": "#/$defs/proposalIds", "minItems": 1},
+    "applied_proposal_ids": {"$ref": "#/$defs/proposalIds"},
+    "decisions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_id", "sha256"],
+        "properties": {
+          "proposal_id": {"$ref": "review-decision.schema.json#/properties/proposal_id"},
+          "sha256": {"$ref": "#/$defs/digest"}
+        }
+      }
+    },
+    "status": {"enum": ["applied", "stale", "failed"]},
+    "reason": {
+      "enum": ["input_changed", "approved_set_changed", "unsupported_change",
+               "context_validation_failed", "render_failed", "pagination_failed"]
+    },
+    "artifact_fingerprints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "docx", "pdf"],
+      "properties": {
+        "context": {"$ref": "#/$defs/digest"},
+        "docx": {"$ref": "#/$defs/digest"},
+        "pdf": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "rendering": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["docx", "pdf", "pdf_pages", "page_limit"],
+      "properties": {
+        "docx": {"enum": ["not_attempted", "completed", "failed"]},
+        "pdf": {"enum": ["not_attempted", "completed", "failed"]},
+        "pdf_pages": {"type": ["integer", "null"], "minimum": 1},
+        "page_limit": {"const": 2}
+      }
+    },
+    "reevaluation_required": {"const": true}
+  },
+  "if": {"properties": {"status": {"const": "applied"}}},
+  "then": {
+    "required": ["artifact_fingerprints"],
+    "not": {"required": ["reason"]},
+    "properties": {
+      "applied_proposal_ids": {"minItems": 1},
+      "rendering": {
+        "properties": {
+          "docx": {"const": "completed"},
+          "pdf": {"const": "completed"},
+          "pdf_pages": {"type": "integer", "maximum": 2}
+        }
+      }
+    }
+  },
+  "else": {
+    "required": ["reason"],
+    "not": {"required": ["artifact_fingerprints"]},
+    "properties": {"applied_proposal_ids": {"maxItems": 0}}
+  },
+  "$defs": {
+    "digest": {"$ref": "evaluation-report.schema.json#/$defs/sha256"},
+    "proposalIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "review-decision.schema.json#/properties/proposal_id"}
+    }
+  }
+}

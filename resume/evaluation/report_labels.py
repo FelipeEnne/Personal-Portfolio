@@ -81,6 +81,7 @@ TERMS = {
     "quick": ("Quick", "Rápida"), "standard": ("Standard", "Padrão"), "deep": ("Deep", "Aprofundada"),
     "deterministic": ("Deterministic", "Determinística"), "subagents": ("Independent subagents", "Subagentes independentes"),
     "single_session": ("Sequential session", "Sessão sequencial"), "mixed": ("Mixed execution", "Execução mista"),
+    "mocked": ("Mocked execution", "Execução simulada"),
     "complete": ("Complete", "Completa"), "partial": ("Partial", "Parcial"),
     "completed": ("Completed", "Concluído"), "failed": ("Failed", "Falhou"),
     "skipped": ("Skipped", "Ignorado"), "not_applicable": ("Not applicable", "Não se aplica"),

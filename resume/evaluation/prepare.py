@@ -19,7 +19,8 @@ from resume.evaluation.checks.recruiter import RecruiterChecks, evaluate_recruit
 from resume.evaluation.checks.technical import TechnicalChecks, evaluate_technical
 from resume.evaluation.contracts import validate_contract
 from resume.evaluation.evidence_resolver import CanonicalSnapshot, _CanonicalYamlLoader, load_canonical_snapshot
-from resume.evaluation.paths import BoundaryError, read_input
+from resume.evaluation.paths import BoundaryError
+from resume.evaluation.revision_store import read_evaluation_input
 from resume.evaluation.scoring import Assessment, Rubric, load_rubric
 
 
@@ -98,7 +99,7 @@ class PreparedEvaluation:
         """Reject any changed source or canonical snapshot before using results."""
         load_canonical_snapshot(self.root / "career", expected_revision=self.snapshot.revision)
         for binding in self.bindings:
-            payload = read_input(self.root, binding.path, binding.kind, optional=True)
+            payload = read_evaluation_input(self.root, binding.path, binding.kind, optional=True)
             digest = hashlib.sha256(payload).hexdigest() if payload is not None else None
             if digest != binding.digest:
                 raise BoundaryError(f"Stale {binding.kind} input; prepare a new evaluation.")
@@ -108,7 +109,7 @@ def _load(
     root: Path, path: str, kind: str, variant: str | None, bindings: list[_Binding],
     *, optional: bool = False,
 ) -> bytes | None:
-    payload = read_input(root, path, kind, optional=optional)
+    payload = read_evaluation_input(root, path, kind, optional=optional)
     digest = hashlib.sha256(payload).hexdigest() if payload is not None else None
     bindings.append(_Binding(path, kind, variant, digest))
     return payload

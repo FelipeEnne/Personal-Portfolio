@@ -24,7 +24,7 @@ from resume.evaluation.scoring import Assessment, VariantAssessment, score_evalu
 
 
 Strategy = Literal["quick", "standard", "deep"]
-Delivery = Literal["single_session", "subagents"]
+Delivery = Literal["single_session", "subagents", "mocked"]
 _STAGES = ("specialists", "improvement", "supervisor", "done")
 _ROLES = (*SPECIALISTS, "improvement", "supervisor")
 
@@ -193,7 +193,7 @@ class EvaluationRun:
         state = self._states.get((variant_id, role))
         if self._sealed or state is None or state.packet is None or _role_stage(role) != self.stage:
             raise ValueError("No outstanding review packet for this role.")
-        if delivery not in ("single_session", "subagents") or (
+        if delivery not in ("single_session", "subagents", "mocked") or (
             delivery == "subagents" and not self.policy.delegation_available
         ):
             raise ValueError("Independent execution requires a confirmed controller delegation capability.")

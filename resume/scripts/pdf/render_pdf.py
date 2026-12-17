@@ -24,12 +24,13 @@ class PdfRenderError(RuntimeError):
     """Raised when LibreOffice cannot produce the requested PDF."""
 
 
-def pdf_page_count(path: Path) -> int | None:
+def pdf_page_count(path: Path, *, timeout: float | None = None) -> int | None:
     executable = shutil.which("pdfinfo")
     if executable is None:
         return None
     completed = subprocess.run(
-        [executable, str(path)], check=False, capture_output=True, text=True
+        [executable, str(path)], check=False, capture_output=True, text=True,
+        **({"timeout": timeout} if timeout is not None else {}),
     )
     if completed.returncode != 0:
         return None
@@ -53,7 +54,10 @@ def find_libreoffice() -> str:
     )
 
 
-def convert_docx_to_pdf(input_path: Path, output_path: Path) -> None:
+def convert_docx_to_pdf(
+    input_path: Path, output_path: Path, *,
+    temporary_parent: Path | None = None, timeout: float | None = None,
+) -> None:
     if output_path.resolve().is_relative_to(PUBLIC_DOC_DIR.resolve()):
         raise PdfRenderError(
             "PDF rendering must not publish directly to assets/doc/"
@@ -70,7 +74,7 @@ def convert_docx_to_pdf(input_path: Path, output_path: Path) -> None:
     office = find_libreoffice()
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with tempfile.TemporaryDirectory(prefix="resume-pdf-") as temporary_dir:
+    with tempfile.TemporaryDirectory(prefix="resume-pdf-", dir=temporary_parent) as temporary_dir:
         temporary_root = Path(temporary_dir)
         conversion_dir = temporary_root / "output"
         profile_dir = temporary_root / "libreoffice-profile"
@@ -110,6 +114,7 @@ def convert_docx_to_pdf(input_path: Path, output_path: Path) -> None:
             capture_output=True,
             text=True,
             env=environment,
+            **({"timeout": timeout} if timeout is not None else {}),
         )
         if completed.returncode != 0:
             details = (completed.stderr or completed.stdout).strip()

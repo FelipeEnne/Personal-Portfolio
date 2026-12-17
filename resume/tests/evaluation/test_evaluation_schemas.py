@@ -8,6 +8,7 @@ from unittest import TestCase
 
 from jsonschema import Draft202012Validator, RefResolver, ValidationError
 
+from resume.evaluation.contracts import ContractError, parse_json
 from resume.evaluation.scoring import Assessment, VariantAssessment, load_rubric, score_evaluation
 
 
@@ -63,6 +64,12 @@ class LocalSchemaResolver(RefResolver):
 
 
 class EvaluationSchemaTests(TestCase):
+    def test_json_rejects_overflow_and_unpaired_surrogates(self) -> None:
+        for payload in (b'{"score": 1e999}', b'{"name": "\\ud800"}', b'{"\\udfff": "value"}'):
+            with self.subTest(payload=payload), self.assertRaises(ContractError):
+                parse_json(payload)
+        self.assertEqual(parse_json(b'{"name": "\\ud83d\\ude00", "score": 1e2}'), {"name": "😀", "score": 100.0})
+
     """Validate schema definitions and behavior without a model runtime."""
 
     @classmethod
@@ -85,7 +92,7 @@ class EvaluationSchemaTests(TestCase):
     def test_schemas_use_draft_2020_12(self) -> None:
         self.assertEqual(
             set(self.schemas),
-            {"evaluation-request", "agent-result", "evaluation-report"},
+            {"evaluation-request", "agent-result", "evaluation-report", "review-decision", "revision-manifest"},
         )
         for name, schema in self.schemas.items():
             with self.subTest(schema=name):

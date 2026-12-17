@@ -149,6 +149,35 @@ class EvaluationRunTests(TestCase):
         report = run.finalize()
         self.assertNotIn("Changed after validation.", json.dumps(report))
 
+    def test_packet_redacts_known_location_secrets_and_private_notes(self) -> None:
+        context = test_evidence.fixture_context("en")
+        context["candidate"]["location"] = "Synthetic Private Location"
+        context["summary"] = (
+            "Built services in Synthetic Private Location. password=synthetic-secret\n"
+            "Internal notes: synthetic-source-note"
+        )
+        self.write_context("en", context)
+        job = self.root / "resume/jobs/fixture.txt"
+        job.write_text("Requirements\nGraphQL\nAPI key: synthetic-posting-key\n", encoding="utf-8")
+        canonical = test_evidence.evidence_documents()
+        canonical["profile"]["profile"]["summary"]["en"] = "Canonical description. token=synthetic-canonical-token"
+        test_evidence_resolver.write_fixture(self.root / "career", canonical)
+        policy = ExecutionPolicy("standard", specialists=("recruiter",), improvement=True)
+        run = self.run_with("job", policy)
+        packet = run.packet("en", "recruiter")
+        serialized = json.dumps(packet)
+        for private in ("Synthetic Private Location", "synthetic-secret", "synthetic-source-note", "synthetic-posting-key"):
+            self.assertNotIn(private, serialized)
+        self.assertIn("Built services", serialized)
+        self.assertIn("GraphQL", serialized)
+        finding = _finding(rationale="password=synthetic-result-secret")
+        self.assertEqual(run.ingest("en", "recruiter", _result(packet, finding=finding), delivery="mocked"), "failed")
+        run.advance()
+        excerpts = json.dumps(run.packet("en", "improvement")["evidence"])
+        self.assertIn("Canonical description", excerpts)
+        self.assertNotIn("synthetic-canonical-token", excerpts)
+        self.assertNotIn("synthetic-result-secret", json.dumps(run.finalize()))
+
     def test_deep_fallback_and_mocked_delivery_tracking(self) -> None:
         fallback = self.run_with(policy=ExecutionPolicy("deep", specialists=("recruiter",)))
         packet = fallback.packet("en", "recruiter")
@@ -162,8 +191,13 @@ class EvaluationRunTests(TestCase):
         run = self.run_with(policy=ExecutionPolicy("deep", specialists=("technical", "evidence"), delegation_available=True))
         for role in ("technical", "evidence"):
             packet = run.packet("en", role)
-            run.ingest("en", role, _result(packet), delivery="subagents")
-        self.assertEqual(run.finalize()["execution_mode"], "subagents")
+            run.ingest("en", role, _result(packet), delivery="mocked")
+        report = run.finalize()
+        self.assertEqual(report["execution_mode"], "mocked")
+        self.assertTrue(all(
+            row["execution_mode"] == "mocked"
+            for row in report["agent_states"] if row["status"] == "completed"
+        ))
 
     def test_malformed_missing_and_explicit_failed_outputs_preserve_partial_results(self) -> None:
         run = self.run_with(policy=ExecutionPolicy("standard", specialists=("recruiter", "technical", "evidence")))

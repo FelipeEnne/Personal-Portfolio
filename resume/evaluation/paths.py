@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import os
 import re
 import stat
@@ -16,6 +17,7 @@ _RESUMES = OUTPUT[:2]
 _JOBS = ("resume", "jobs")
 _PROFILES = ("resume", "config", "profiles")
 _SAFE_COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,159}")
+REVISION_NAME = re.compile(r"revision-[a-f0-9]{64}")
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 _LIMITS = {"context": 1024**2, "pdf": 16 * 1024**2, "docx": 16 * 1024**2,
            "job_description": 256 * 1024, "profile_config": 128 * 1024}
@@ -36,13 +38,23 @@ def input_parts(path: str, kind: str) -> tuple[str, ...]:
     if (
         not len(prefix) < len(parts) <= 12
         or parts[:len(prefix)] != prefix
-        or parts[:len(OUTPUT)] == OUTPUT
+        or (parts[:len(OUTPUT)] == OUTPUT and not is_revision_input(parts, kind))
         or not all(_SAFE_COMPONENT.fullmatch(item) for item in parts)
         or not parts[-1].lower().endswith(_SUFFIX[kind])
         or (kind == "profile_config" and len(parts) != len(_PROFILES) + 1)
     ):
         raise BoundaryError(f"Expected an approved repository-relative {kind} path.")
     return parts
+
+
+def is_revision_input(parts: tuple[str, ...], kind: str) -> bool:
+    """Identify a fixed revision artifact path, such as a verified resume.json."""
+    return (
+        len(parts) == 6 and parts[:3] == OUTPUT
+        and REVISION_NAME.fullmatch(parts[4]) is not None
+        and kind in {"context", "docx", "pdf"}
+        and parts[5] == f"resume{_SUFFIX[kind]}"
+    )
 
 
 @contextmanager
@@ -97,6 +109,15 @@ def output_parts(run_id: str, filename: str) -> tuple[str, ...]:
     return (*OUTPUT, run_id, filename)
 
 
+@contextmanager
+def private_run_lock(root: Path, run_id: str) -> Iterator[None]:
+    """Serialize writes by the local reviewer and applier for one private run."""
+    parts = output_parts(run_id, "report.json")[:-1]
+    with _directory(root, parts) as directory:
+        fcntl.flock(directory, fcntl.LOCK_EX)
+        yield
+
+
 def write_output(root: Path, run_id: str, filename: str, payload: bytes) -> Path:
     """Create one run artifact, e.g. report.json, without following links or replacing files."""
     parts = output_parts(run_id, filename)
@@ -112,16 +133,34 @@ def write_output(root: Path, run_id: str, filename: str, payload: bytes) -> Path
     return root.joinpath(*parts)
 
 
-def read_output(root: Path, run_id: str, filename: str, maximum: int) -> bytes:
+def read_output(
+    root: Path, run_id: str, filename: str, maximum: int, *, optional: bool = False,
+) -> bytes | None:
     """Read one bounded result under the same approved run directory."""
-    parts = output_parts(run_id, filename)
+    return _read_run_file(root, output_parts(run_id, filename), maximum, optional)
+
+
+def require_report_markdown(root: Path, run_id: str, maximum: int) -> None:
+    """Require the regular Markdown companion of a committed report JSON."""
+    parts = (*output_parts(run_id, "report.json")[:-1], "report.md")
+    if not _read_run_file(root, parts, maximum, False):
+        raise BoundaryError("The report pair is incomplete.")
+
+
+def _read_run_file(
+    root: Path, parts: tuple[str, ...], maximum: int, optional: bool,
+) -> bytes | None:
     try:
         with _directory(root, parts[:-1]) as directory:
-            fd = os.open(filename, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
+            fd = os.open(parts[-1], os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW, dir_fd=directory)
             with os.fdopen(fd, "rb") as stream:
                 if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
                     raise BoundaryError("Expected a regular agent result file.")
                 payload = stream.read(maximum + 1)
+    except FileNotFoundError:
+        if optional:
+            return None
+        raise BoundaryError("Expected an existing private run file.") from None
     except OSError:
         raise BoundaryError("Expected a readable private agent result file without symlinks.") from None
     if len(payload) > maximum:
@@ -137,7 +176,7 @@ def _unused(directory: int, filename: str) -> None:
     raise FileExistsError(filename)
 
 
-def _stage_report(directory: int, filename: str, payload: bytes) -> None:
+def _stage_private_file(directory: int, filename: str, payload: bytes) -> None:
     fd = os.open(
         filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
         dir_fd=directory,
@@ -152,7 +191,18 @@ def _stage_report(directory: int, filename: str, payload: bytes) -> None:
         raise
 
 
-def _publish_pair(directory: int, payloads: dict[str, bytes]) -> None:
+def write_immutable_json(root: Path, run_id: str, filename: str, payload: bytes) -> Path:
+    """Atomically create a private review record, e.g. decision-<hash>.json."""
+    parts = output_parts(run_id, filename)
+    try:
+        with _directory(root, parts[:-1]) as directory:
+            _publish_staged_files(directory, {filename: payload})
+    except OSError:
+        raise BoundaryError("Expected an existing private run and an unused record filename.") from None
+    return root.joinpath(*parts)
+
+
+def _publish_staged_files(directory: int, payloads: dict[str, bytes]) -> None:
     for filename in payloads:
         _unused(directory, filename)
     staged: dict[str, str] = {}
@@ -160,11 +210,13 @@ def _publish_pair(directory: int, payloads: dict[str, bytes]) -> None:
     try:
         for filename, payload in payloads.items():
             temporary = f".{filename}.{uuid4().hex}.tmp"
-            _stage_report(directory, temporary, payload)
+            _stage_private_file(directory, temporary, payload)
             staged[filename] = temporary
         for filename, temporary in staged.items():
             os.link(temporary, filename, src_dir_fd=directory, dst_dir_fd=directory, follow_symlinks=False)
             published.append(filename)
+            if filename == "report.md":
+                os.fsync(directory)
         os.fsync(directory)
     except OSError:
         for filename in published:
@@ -183,7 +235,7 @@ def write_report_pair(root: Path, run_id: str, json_bytes: bytes, markdown: byte
     parts = output_parts(run_id, "report.json")
     try:
         with _directory(root, parts[:-1], create=True) as directory:
-            _publish_pair(directory, {"report.md": markdown, "report.json": json_bytes})
+            _publish_staged_files(directory, {"report.md": markdown, "report.json": json_bytes})
     except OSError:
         raise BoundaryError("Could not write the report pair to unused private output paths.") from None
     return root.joinpath(*parts), root.joinpath(*parts[:-1], "report.md")

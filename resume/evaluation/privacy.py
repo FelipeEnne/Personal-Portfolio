@@ -9,7 +9,7 @@ _SECRETS = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|\Z)"
     r"|\b(?:gh[pousr]_[a-z0-9_]{20,}|github_pat_[a-z0-9_]{20,}|AKIA[A-Z0-9]{16}|sk-[a-z0-9_-]{20,})\b"
     r"|\b(?:authorization\s*:\s*bearer|bearer)\s+\S+"
-    r"|\b(?:passwords?|secrets?|credentials?|(?:auth[_ -]?|access[_ -]?)tokens?|api[_ -]?keys?)\s*[:=]\s*"
+    r"|\b(?:passwords?|secrets?|credentials?|(?:(?:auth|access)[_ -]?)?tokens?|api[_ -]?keys?)\s*[:=]\s*"
     r"(?:\"[^\"]*\"|'[^']*'|[^\s,;]+)",
     re.IGNORECASE,
 )

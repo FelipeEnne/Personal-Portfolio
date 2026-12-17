@@ -15,6 +15,8 @@ versioned JSON contracts, a rubric, and deterministic aggregation.
 - `config/rubric-v1.yaml` defines dimension weights and scoring criteria.
 - `scoring.py` validates the rubric and aggregates supplied assessments.
 - `report.py` renders the finalized evaluation as JSON and localized Markdown.
+- `review.py`, `apply_proposals.py`, and `reevaluate.py` provide the local review,
+  private revision, and comparison request commands.
 - `resume/tests/evaluation/` contains synthetic contract, scoring, and extraction tests.
 
 ## Evaluation modes
@@ -32,7 +34,7 @@ Every request specifies `schema_version`, `mode`, `report_language` (`en` or
 
 ## Data contracts
 
-Use the Draft 2020-12 validators with all three schemas registered locally by
+Use the Draft 2020-12 validators with all evaluator schemas registered locally by
 `$id`. Contract version `1.0.0` applies to each document.
 
 - [Evaluation request](schemas/evaluation-request.schema.json) describes the inputs.
@@ -48,6 +50,11 @@ Use the Draft 2020-12 validators with all three schemas registered locally by
   could not produce a measurement. Proposals link to findings and always carry
   the status `pending_review`. Optional scoring, variant labels, and target
   metadata preserve compatibility with earlier reports.
+- [Review decision](schemas/review-decision.schema.json) records one explicit
+  human decision, its UTC timestamp, and exact proposal and input bindings.
+- [Revision manifest](schemas/revision-manifest.schema.json) records one
+  application outcome, decision references, and fingerprints for artifacts
+  that passed rendering and pagination.
 
 Canonical references provide `file`, `record_id`, and `field_path`. A reference
 to a collection uses a canonical record ID and a record-relative JSON Pointer,
@@ -416,8 +423,9 @@ results are rejected. `max_retries` and `max_rounds` default to zero retries
 and one round. They limit explicit attempts per role and variant. No calls are
 retried automatically, and completed roles are never rescheduled.
 
-Execution is recorded as `deterministic`, `single_session`, `subagents`, or
-`mixed` based on controller delivery receipts. Independent Codex delegation
+Execution is recorded as `deterministic`, `single_session`, `subagents`,
+`mocked`, or `mixed` based on controller delivery receipts. Use `mocked` for
+synthetic results. Independent Codex delegation
 was not exercised in the automated tests. Those tests supply mock envelopes
 and receipts. When delegation is unavailable, use sequential passes and record
 them accordingly. The controller must supply truthful delivery receipts and
@@ -442,21 +450,97 @@ score deltas only from the existing shared-criterion comparison. Unresolved
 critical blockers remain visible for each variant.
 
 Both files are rendered and staged before their final names are created, with
-`report.json` published last. A write failure rolls back files created by that
+`report.json` published last as the completion signal. Review requires both
+files, including a nonempty, regular Markdown companion. A handled write
+failure rolls back files created by that
 attempt. If either final name already exists, a repeat fails without replacing
-it. Abrupt interruption can leave a staged file or a lone Markdown file. Use
-a new run ID in that case.
+it. Abrupt interruption can leave a staged file or a lone Markdown file.
+Use a new run ID and preserve the interrupted artifacts for inspection.
+These checks provide a completion boundary under the trusted local user
+model. Full crash durability has not been verified.
 
 Reports omit structured contacts, raw extracts, and unrelated canonical data.
 The renderer rejects references to private canonical fields, redacts common
 contact and credential patterns and labeled private notes, and escapes raw
-HTML, Markdown syntax, and automatic links in display text. Free prose
-filtering is pattern-based. Report data should remain private.
+HTML, Markdown syntax, and automatic links in display text. Agent packets
+use field allowlists and redact known identity and contact values alongside
+common credential and labeled note patterns. Unstructured prose can still
+contain private information. Codex processing is subject to the user's
+workspace and data settings.
 
 Canonical consistency checks establish consistency with the evaluation
 snapshot. Layout and other unmeasured criteria stay unavailable. ATS scores
 are heuristic estimates. The reports preserve pending human review and stay
 separate from approval, proposal application, generation, and publication.
 
-Run the evaluator tests with
-`python3 -m unittest discover -s resume/tests/evaluation -t . -v`.
+### Human review and private revisions
+
+Run these commands locally from the repository root with the original
+evaluation request on stdin. Save the initial report before recording a
+decision. `list` shows original and proposed content with the separate decision
+for each proposal. Review the actual wording and its evidence in the report.
+The `decide` command accepts `approved`, `rejected`, or `deferred` and requires
+typing the displayed proposal-specific confirmation on the controlling terminal.
+
+```bash
+python3 -B -m resume.evaluation.review list RUN_ID < request.json
+python3 -B -m resume.evaluation.review decide RUN_ID PROPOSAL_ID approved < request.json
+python3 -B -m resume.evaluation.apply_proposals RUN_ID VARIANT_ID PROPOSAL_ID < request.json
+```
+
+Specify every approved proposal ID for that variant on the application
+command. The second terminal confirmation binds the exact approved set and
+its decision fingerprints. There is no bulk approval. The original report,
+its pending proposals, and each decision record stay immutable. Rejected and
+deferred proposals cannot be applied. Use a new evaluation when reconsidering
+a recorded decision or retrying a consumed application.
+
+The application rechecks report and proposal fingerprints, original inputs,
+canonical evidence, original content, and conflicts before rendering and
+rechecks the approval and input bindings before publishing the revision.
+Supported changes include reordering or removing existing selections,
+removing a presentation bullet, adding record-backed skills or verbatim
+canonical highlights, and replacing presentation wording with a complete
+verbatim localized canonical passage. Semantic paraphrases, sentence
+excerpts, new record additions, factual field edits, and review-only requests
+require manual handling. Defer such items to keep them outside the application
+set.
+
+Decisions, an application receipt, and revision outcomes stay under
+`generated/resumes/evaluation/<run-id>/`. A successful
+`revision-<digest>/` contains `manifest.json`, `resume.json`, `resume.docx`,
+and `resume.pdf`. The revision uses the original language and templates and
+the existing DOCX layout and LibreOffice conversion code. Rendering requires
+local LibreOffice and Poppler's `pdfinfo`. The original
+context and artifacts are preserved. PDF page count must be available and
+within two pages. A `stale` or `failed` outcome contains only the manifest,
+with a reason and any recorded rendering or pagination observations. An
+interrupted process or storage failure may leave a receipt without an
+outcome. Receipts prevent replay even in that case.
+An applied manifest requires all three revision artifacts to be present as
+nonempty regular files. Evaluator inputs are checked against their recorded
+fingerprints before use.
+
+The workflow uses the local terminal as the human authorization boundary.
+Run it as the trusted reviewer and keep evaluator agents read-only. The
+private decision files are local records without signatures or protection
+against another process running as the same user. Revision manifests carry
+fingerprints and decision references. Private revision artifacts can
+retain the original resume's contact information and approved hyperlinks.
+
+Prepare a new comparison explicitly using the successful revision ID.
+
+```bash
+python3 -B -m resume.evaluation.reevaluate RUN_ID REVISION_ID < request.json > comparison.json
+python3 -B -m resume.evaluation.orchestrator --save < comparison.json
+```
+
+The comparison uses the original target and rubric and validates revision
+artifact fingerprints. The second command uses Quick execution. A fresh
+evaluation is required to assess score changes or factual blockers. Applying
+a proposal leaves the original blockers and reports intact and does not
+publish the revision.
+
+Run the full local regression suite with `make test`. Run evaluator tests
+alone with `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.
+These tests use deterministic evaluation and synthetic agent results.
