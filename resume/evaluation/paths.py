@@ -39,7 +39,10 @@ def input_parts(path: str, kind: str) -> tuple[str, ...]:
         not len(prefix) < len(parts) <= 12
         or parts[:len(prefix)] != prefix
         or (parts[:len(OUTPUT)] == OUTPUT and not is_revision_input(parts, kind))
-        or not all(_SAFE_COMPONENT.fullmatch(item) for item in parts)
+        or not all(
+            item not in {"", ".", ".."} and item.isprintable() and "\\" not in item
+            for item in parts
+        )
         or not parts[-1].lower().endswith(_SUFFIX[kind])
         or (kind == "profile_config" and len(parts) != len(_PROFILES) + 1)
     ):

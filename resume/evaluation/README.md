@@ -544,3 +544,42 @@ publish the revision.
 Run the full local regression suite with `make test`. Run evaluator tests
 alone with `python3 -m unittest discover -s resume/tests/evaluation -t . -v`.
 These tests use deterministic evaluation and synthetic agent results.
+
+### Makefile commands
+
+Run from the repository root. The evaluation targets save private Quick
+reports and use existing context files. Generate missing inputs explicitly
+with the matching resume generation target. The default targets discover
+the standard PDF and DOCX when using the standard context. Supply matching
+artifacts with `PDF` and `DOCX` for other contexts.
+
+```sh
+make evaluate-default-en
+make evaluate-default-pt
+make evaluate-profile PROFILE=backend RESUME_LANG=en
+make evaluate-job RESUME_LANG=pt JOB='resume/jobs/Vaga São Paulo.txt' CONTEXT=generated/resumes/jobs/exemplo/context.json
+make evaluate-compare ORIGINAL_CONTEXT=generated/resumes/resume-context-en.json REVISED_CONTEXT=generated/resumes/profiles/backend/resume-context-en.json
+make evaluate-compare REQUEST=comparison.json RESUME_LANG=en
+make test-evaluator
+```
+
+Comparisons accept `ORIGINAL_PDF`, `ORIGINAL_DOCX`, `REVISED_PDF`, and
+`REVISED_DOCX`. Use `REQUEST` for a comparison with a shared job or profile
+target. Context and document inputs must stay under the evaluator's approved
+paths. Keep the exact request for subsequent human review.
+
+```sh
+make evaluate-prepare REQUEST=request.json STRATEGY=standard
+make evaluate-review REQUEST=request.json RUN_ID=run-id
+make evaluate-review REQUEST=request.json RUN_ID=run-id PROPOSAL_ID=proposal-id DECISION=approved
+make evaluate-apply REQUEST=request.json RUN_ID=run-id VARIANT_ID=variant-id PROPOSAL_IDS='proposal-1 proposal-2'
+make -s evaluate-reevaluate REQUEST=request.json RUN_ID=run-id REVISION_ID=revision-id > comparison.json
+```
+
+Preparation opens the persistent Python session for the interactive Codex
+workflow above. Use `STRATEGY=deep` to prepare a Deep run. The Makefile starts
+no agents. Use `run.save_report()` to finalize in that same session after
+ingesting the agent results. For independent delegation, initialize the run
+with `delegation_available=True` using the documented Codex workflow when the
+host permits it. Review and application retain the existing terminal
+confirmation prompts.
