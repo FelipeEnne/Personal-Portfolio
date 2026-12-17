@@ -14,12 +14,33 @@ from portfolio.scripts.context.career_values import PortfolioDataError
 
 
 def sample_career() -> dict[str, dict[str, object]]:
+    description = {"en": "Sample description", "pt": "Descrição de exemplo"}
     return {
         "profile": {"profile": {"name": "Candidate", "title": {"en": "Engineer", "pt": "Engenheiro"}, "summary": {"en": "Summary", "pt": "Resumo"}, "location": "Remote", "contact": {"email": "private@example.com"}}, "skills": {"backend": ["Python"]}},
-        "experiences": {"experiences": [{"id": "role-1", "company": "Example", "source_notes": {"private": "omit"}}]},
-        "projects": {"projects": [{"id": "project-1", "name": "Example"}]},
-        "education": {"education": [{"id": "degree-1", "institution": "Example"}]},
-        "certifications": {"certifications": [{"id": "cert-1", "name": "Example"}]},
+        "experiences": {"experiences": [{
+            "id": "role-1", "company": "Example", "role": description,
+            "employment_type": None, "location": None, "start_date": "2020",
+            "end_date": None, "current": True, "technologies": ["Python"],
+            "highlights": {"en": ["First point", "Second point"], "pt": ["Primeiro ponto"]},
+            "source_notes": {"private": "omit"},
+        }]},
+        "projects": {"projects": [{
+            "id": "project-1", "name": "Example", "type": "personal", "status": None,
+            "featured": False, "description": description, "highlights": description,
+            "technologies": [], "concepts": [], "sources": [],
+            "links": {"github": None, "demo": None},
+            "skill_evidence": {"professional": False, "project_based": True},
+        }]},
+        "education": {"education": [{
+            "id": "degree-1", "institution": "Example", "degree": description,
+            "field": description, "description": description, "level": None,
+            "start_date": "2020", "end_date": None, "location": None, "topics": [],
+        }]},
+        "certifications": {"certifications": [{
+            "id": "cert-1", "name": "Example", "issuer": "Example", "category": "course",
+            "skills": [], "level": None, "issue_date": None, "expiration_date": None,
+            "credential_url": None, "featured": False, "resume_eligible": False,
+        }]},
     }
 
 
@@ -59,6 +80,8 @@ class JobPilotExportTests(unittest.TestCase):
             self.assertEqual(result, 0)
             payload = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(payload["source"]["revision"], "a" * 64)
+            self.assertEqual(payload["experiences"][0]["highlights"]["en"], "First point\nSecond point")
+            self.assertEqual(payload["projects"][0]["status"], "unknown")
 
 
 if __name__ == "__main__":

@@ -100,6 +100,29 @@ def clean_records(value: object, path: str) -> list[dict[str, object]]:
     ]
 
 
+def export_highlights(record: dict[str, object], path: str) -> dict[str, str]:
+    """Convert canonical bullets to the bilingual text used by the export."""
+    translations = require_mapping(record.get("highlights"), path)
+    result = {}
+    for language in ("en", "pt"):
+        label = f"{path}.{language}"
+        value = translations.get(language)
+        if isinstance(value, list):
+            value = "\n".join(entry.strip() for entry in string_list(value, label))
+        result[language] = require_string(value, label)
+    return result
+
+
+def narrative_records(value: object, collection: str) -> list[dict[str, object]]:
+    """Keep the existing export shape for experience and project records."""
+    records = clean_records(value, collection)
+    for index, record in enumerate(records):
+        record["highlights"] = export_highlights(record, f"{collection}[{index}].highlights")
+        if collection == "projects" and record.get("status") is None:
+            record["status"] = "unknown"
+    return records
+
+
 def build_skills(skill_groups: dict[str, object]) -> list[dict[str, str]]:
     return [
         {"category": category, "name": skill}
@@ -119,11 +142,11 @@ def build_profile(profile: dict[str, object]) -> dict[str, object]:
 
 def build_collections(canonical: dict[str, dict[str, object]]) -> dict[str, object]:
     return {
-        "experiences": clean_records(
-            canonical["experiences"].get("experiences"), "experience.yaml.experiences"
+        "experiences": narrative_records(
+            canonical["experiences"].get("experiences"), "experiences"
         ),
-        "projects": clean_records(
-            canonical["projects"].get("projects"), "projects.yaml.projects"
+        "projects": narrative_records(
+            canonical["projects"].get("projects"), "projects"
         ),
         "education": clean_records(
             canonical["education"].get("education"), "education.yaml.education"
@@ -173,7 +196,7 @@ def validated_export() -> dict[str, object]:
         key=lambda error: list(error.path),
     )
     if errors:
-        details = "; ".join(error.message for error in errors)
+        details = ", ".join(f"{error.json_path} ({error.validator})" for error in errors)
         raise PortfolioDataError(f"export failed schema validation: {details}")
     return payload
 
