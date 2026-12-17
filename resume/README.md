@@ -299,3 +299,22 @@ career/*.yaml
 Only the default branch can publish public PDFs, and only through the explicit
 `publish_default.py` operation. Job-specific outputs must never be published
 through that script.
+
+## Evaluation and private revisions
+
+Generation produces the structured context and optional DOCX/PDF artifacts
+that evaluation reads. Evaluate an existing context with
+`make evaluate-default-en` or `make evaluate-default-pt`. Profile and job
+targets also accept existing contexts. Quick runs deterministic checks.
+Standard and Deep allow explicit qualitative passes through Codex.
+
+Evaluation reports preserve findings, coverage, and any pending improvement
+proposals. Review proposals individually and confirm the exact approved set
+before applying supported changes. Application writes a separate context and
+validated DOCX/PDF revision under `generated/resumes/evaluation/<run-id>/`.
+Compare the revision against its original using the same target and rubric.
+A fresh evaluation is required to assess score changes and unresolved claims.
+
+Evaluation and revision stay private. The confirmed `make publish-default`
+workflow remains the route for updating the approved public default PDFs.
+[Evaluator commands and review workflow](evaluation/README.md)

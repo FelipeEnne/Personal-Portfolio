@@ -1,8 +1,17 @@
 # Resume Evaluator
 
-The evaluator will review existing resume contexts and optional DOCX/PDF
+The evaluator reviews existing resume contexts and optional DOCX/PDF
 artifacts against the canonical facts in `career/*.yaml`. The module provides
 versioned JSON contracts, a rubric, and deterministic aggregation.
+
+## Prerequisites
+
+Use Python 3.10 or newer and GNU Make. Install the Python dependencies
+with `python3 -m pip install -r resume/requirements.txt` from the repository
+root. Poppler's `pdftotext` and `pdfinfo` support PDF checks. Controlled
+revision rendering requires LibreOffice and `pdfinfo`. Context-only Quick
+evaluation runs locally without an LLM. Qualitative passes require an
+interactive Codex session.
 
 ## Directory structure
 
@@ -64,6 +73,11 @@ Findings and proposals about career facts require applicable evidence. An
 extraction limitation or a gap with no canonical support may use an empty
 evidence array.
 
+Claim observations distinguish supported, partially supported, unsupported,
+contradicted, ambiguous, and not verifiable. Unresolved observations remain
+visible even when they are outside the measured claim-support denominator.
+An absent or truncated excerpt alone leaves a claim for verification.
+
 ## Rubric and scoring
 
 | Dimension | Default | Profile | Job |
@@ -82,6 +96,9 @@ aggregate locally. Job skill measurements use the existing matcher and
 evidence classifier when observations are supplied. ATS compatibility is a
 heuristic about extraction and document structure. It cannot predict results
 from a specific vendor's parser or ranking system.
+Read partial scores together with coverage. Scores describe measured rubric
+criteria and carry no hiring probability. A measured page count can coexist
+with an unmeasured formatting dimension.
 
 Each applicable criterion has effective weight
 `dimension_weight × criterion_weight / sum(applicable criterion weights in that dimension)`.
@@ -111,9 +128,9 @@ delta.
 
 Unresolved critical factual findings remain linked by ID to the report's
 validated findings. They set `approval_blocked` for the affected variant
-without changing its numerical score. A blocked evaluation cannot be ready for
-approval or publication. Human review is still required when the blocker is
-clear.
+without changing its numerical score. Human review and application can record
+corrections while the original blocker remains visible. Only fresh evaluation
+can establish whether the revision resolves it.
 
 ## ATS Agent
 
@@ -343,7 +360,8 @@ which roles are scheduled.
 | Deep | Schedule the relevant selected specialists, Improvement, and Supervisor. Prefer actual independent subagents and use sequential passes when the host lacks delegation. |
 
 Paths in a request are repository-relative. Context JSON and optional PDF/DOCX
-inputs come from `generated/resumes/` outside the evaluation output directory.
+inputs come from `generated/resumes/`. Within the evaluation output directory,
+only verified revision artifacts are accepted as inputs.
 Postings come from `resume/jobs/`; a profile ID resolves to a configuration
 under `resume/config/profiles/`. The evaluator rejects paths outside these
 roots, traversal, symlinks, nonregular files, and oversized inputs. Canonical
@@ -358,6 +376,25 @@ stdout. Pass `--save` to write both formats and print the path to `report.json`.
 
 ```bash
 python3 -B -m resume.evaluation.orchestrator --save < request.json
+```
+
+For example, save the following as `request.json` after generating the
+default English context. Add `pdf_path` or `docx_path` only when the files
+correspond to that context.
+
+```json
+{
+  "schema_version": "1.0.0",
+  "mode": "default",
+  "report_language": "en",
+  "variants": [
+    {
+      "id": "baseline",
+      "label": "Example baseline",
+      "context_path": "generated/resumes/resume-context-en.json"
+    }
+  ]
+}
 ```
 
 ### Interactive Codex workflow
@@ -557,7 +594,7 @@ artifacts with `PDF` and `DOCX` for other contexts.
 make evaluate-default-en
 make evaluate-default-pt
 make evaluate-profile PROFILE=backend RESUME_LANG=en
-make evaluate-job RESUME_LANG=pt JOB='resume/jobs/Vaga São Paulo.txt' CONTEXT=generated/resumes/jobs/exemplo/context.json
+make evaluate-job RESUME_LANG=pt JOB='resume/jobs/Vaga São Paulo.txt' CONTEXT=generated/resumes/jobs/exemplo/resume-context-pt.json
 make evaluate-compare ORIGINAL_CONTEXT=generated/resumes/resume-context-en.json REVISED_CONTEXT=generated/resumes/profiles/backend/resume-context-en.json
 make evaluate-compare REQUEST=comparison.json RESUME_LANG=en
 make test-evaluator
@@ -583,3 +620,17 @@ ingesting the agent results. For independent delegation, initialize the run
 with `delegation_available=True` using the documented Codex workflow when the
 host permits it. Review and application retain the existing terminal
 confirmation prompts.
+
+### Troubleshooting and verified limits
+
+| Symptom | What to check |
+| --- | --- |
+| Missing context or wrong target | Generate the matching context explicitly. Check the repository-relative paths, mode, and target in the original request. |
+| Missing PDF checks or pagination | Verify that the corresponding PDF is readable and the Poppler commands are on `PATH`. A revision needs a verified page count within two pages. |
+| Failed or missing qualitative result | Check the role and variant, packet binding, criterion anchors, and evidence references. Finalize the partial run and retain the failure in its report. |
+| Stale decision or consumed receipt | Start a new evaluation and review its own proposal set. Keep the original report and receipt for inspection. |
+
+Recruiter, Technical, and Evidence were exercised through independent Codex
+subagents in a controlled Standard run. Other qualitative roles have role
+instructions and deterministic or synthetic coverage. Standalone
+external-provider orchestration is outside the implemented workflow.

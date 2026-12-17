@@ -18,6 +18,8 @@ flowchart TD
     C[career/*.yaml\ncanonical facts]
     C --> P[Portfolio pipeline]
     C --> D[Default resume pipeline]
+    C --> PR["Profile resume pipeline"]
+    PR --> PD["generated/resumes/profiles/"]
     J[resume/jobs/<job>.txt\nprivate relevance input] --> S[Job-specific resume pipeline]
     C --> S
     P --> SITE[_site/\nstatic EN/PT site]
@@ -119,6 +121,11 @@ Generation never overwrites public PDFs. `publish_default.py` rejects
 job-specific sources and validates the approved default PDFs with Poppler
 `pdfinfo` (two-page A4 checks) before an atomic replacement.
 
+`make resume-profile PROFILE=backend RESUME_LANG=en` builds a profile-specific
+context and documents under `generated/resumes/profiles/backend/`. Profile
+configuration controls selection and wording grounded in the same canonical
+data. The resulting files are available for private evaluation.
+
 ## 6. Job-specific resume pipeline
 
 Job descriptions are private local inputs under `resume/jobs/`. The main
@@ -182,6 +189,8 @@ redesigned.
 | `resume/jobs/` | Private job-description inputs | Local/ignored |
 | `generated/resumes/jobs/` | Job-specific context, DOCX, and PDF artifacts | Local/ignored; never public |
 | `generated/resumes/default/` | Default generated resume artifacts | Local/ignored |
+| `generated/resumes/evaluation/` | Evaluation reports, decisions, and revisions | Local/ignored |
+| `generated/integrations/jobpilot/` | Canonical career export | Local/ignored; imported separately |
 | `assets/doc/` | Public general resume PDFs | Updated only by explicit publisher |
 | `_site/` | Generated static portfolio | Local artifact; Pages upload only |
 
@@ -231,6 +240,7 @@ resume/
   config/                       default resume presentation policy
   jobs/                         private job-description inputs
   scripts/                      context, expansion, DOCX/PDF, publication tools
+  evaluation/                   evaluator, rubric, role instructions, and private revision tools
   tests/                        resume pipeline tests
 docs/CV/                        visual DOCX templates
 assets/doc/                     public general resume PDFs
@@ -249,3 +259,65 @@ Makefile                        local command interface
 - Generated artifacts are disposable and normally ignored by Git.
 - Public publication is explicit and separately validated.
 - Tests protect source-of-truth, output-boundary, and publication rules.
+
+## 14. Resume Evaluator
+
+The evaluator reads existing default, profile, or job resume contexts and
+optional matching DOCX/PDF artifacts. A comparative request uses two variants
+and one shared target. Preparation validates the request, fingerprints the
+inputs, and runs deterministic extraction, matching, and evidence checks.
+The canonical resolver checks file and record identity, field scope, and the
+current snapshot. Resolution establishes consistency with collected evidence.
+Real-world claims can still require independent verification.
+
+```mermaid
+flowchart LR
+    G["Existing resume context and documents"] --> P["Validate and fingerprint inputs"]
+    C["Canonical snapshot"] --> P
+    P --> D["Deterministic checks"]
+    D --> S["Local rubric scoring"]
+    D --> A["Scoped packets for Codex"]
+    A --> V["Validate agent results and evidence"]
+    V --> S
+    S --> R["Private JSON and Markdown reports"]
+    R --> H["Human decisions and exact-set confirmation"]
+    H --> B["Validated private revision"]
+    B --> Q["Fresh comparison against original"]
+    Q --> P
+```
+
+Quick uses the deterministic branch alone. Standard schedules selected
+specialists and can enable Improvement and Supervisor. Deep schedules the
+relevant specialists plus both downstream roles. Codex reads scoped packets
+and returns structured JSON. The controller records independent delegation
+when the host actually delegates, or sequential passes otherwise. Validation
+checks the role, run binding, rubric, resume locations, and evidence scope
+before accepting results. Python calculates scores and coverage in all modes.
+Recruiter, Technical, and Evidence have completed independent live Codex
+passes. Additional qualitative roles have synthetic or deterministic coverage.
+
+| Role | Responsibility |
+| --- | --- |
+| ATS | Assess document extraction and resume structure. |
+| Recruiter | Review positioning, opening clarity, and readability. |
+| Technical | Review implementation detail and technical scope. |
+| Job Match | Compare the resume against the requested posting. |
+| Evidence | Check claims and their evidence level, and identify factual blockers. |
+| Improvement | Propose supported presentation changes for individual review. |
+| Supervisor | Consolidate accepted findings and pending proposals. |
+
+Reports pair measured scores with coverage and preserve unresolved factual
+blockers. Human approval binds each decision to the original inputs. The
+reviewer separately confirms the exact approved set. Application validates
+supported operations, preserves originals, and uses the existing renderers
+to produce a revision with verified pagination. Comparison reuses the
+original target and rubric. A fresh evaluation is required to revisit blockers.
+
+All evaluator artifacts belong in the Git-ignored
+`generated/resumes/evaluation/<run-id>/`. Public publication remains the
+explicit default-resume workflow. JobPilot export separately reads canonical
+career data and writes a private, versioned snapshot under
+`generated/integrations/jobpilot/`. Evaluator reports, approvals, and revisions
+are outside that export contract. External-provider orchestration and
+automatic JobPilot transfer are outside the current implementation.
+[Evaluator operational guide](../resume/evaluation/README.md)

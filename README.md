@@ -1,6 +1,6 @@
 # Personal Portfolio
 
-Felipe Enne's bilingual static portfolio and resume generation project.
+Felipe Enne's bilingual static portfolio, resume generator, and AI-assisted resume evaluator.
 
 Live site: [felipeenne.github.io/Personal-Portfolio](https://felipeenne.github.io/Personal-Portfolio/)
 
@@ -8,7 +8,9 @@ Live site: [felipeenne.github.io/Personal-Portfolio](https://felipeenne.github.i
 
 - Canonical professional data in `career/*.yaml`.
 - Static EN/PT portfolio for GitHub Pages.
-- Public/default and job-specific resume generation.
+- Default, profile-specific, and job-specific resume generation in EN/PT.
+- Deterministic resume checks and optional qualitative review with Codex.
+- Human-approved private revisions and comparative reevaluation.
 - Deterministic, evidence-based matching, ranking, and two-page expansion.
 - DOCX/PDF output, automated tests, and explicit public publication.
 - A private, versioned career data export for local JobPilot imports.
@@ -19,7 +21,9 @@ Live site: [felipeenne.github.io/Personal-Portfolio](https://felipeenne.github.i
 career/*.yaml
   ├── portfolio  ──> _site/ ──> GitHub Pages
   ├── default resume ──> generated/resumes/default/
-  └── job resume + description ──> generated/resumes/jobs/<slug>/
+  ├── profile resume ──> generated/resumes/profiles/<profile>/
+  ├── job resume + description ──> generated/resumes/jobs/<slug>/
+  └── JobPilot export ──> generated/integrations/jobpilot/
 ```
 
 The public resume PDFs in `assets/doc/` are updated only by the explicit
@@ -37,6 +41,21 @@ make jobpilot-export
 make resume-job-pt JOB=resume/jobs/vaga.txt
 ```
 
+### Evaluator quick start
+
+```bash
+make resume-default-en   # Run explicitly if the default context is missing.
+make evaluate-default-en
+make evaluate-default-pt
+make test-evaluator
+```
+
+Quick evaluation uses existing contexts and available matching documents.
+It writes Git-ignored JSON and Markdown reports under
+`generated/resumes/evaluation/<run-id>/` and needs no LLM calls. The evaluator
+guide covers Codex review, individual approvals, private revisions, and
+comparison with the original resume. [Resume Evaluator guide](resume/evaluation/README.md)
+
 ## Main commands
 
 ```bash
@@ -45,6 +64,7 @@ make resume-job-pt
 make resume-job-en
 make resume-default-pt
 make resume-default-en
+make resume-profile PROFILE=backend RESUME_LANG=en
 make publish-default
 make test
 make clean
@@ -66,6 +86,7 @@ details and internal evidence notes; see the JobPilot import documentation.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — current system architecture.
 - [`portfolio/README.md`](portfolio/README.md) — static portfolio pipeline.
 - [`resume/README.md`](resume/README.md) — resume generation and publication.
+- [`resume/evaluation/README.md`](resume/evaluation/README.md) — evaluation and private revisions.
 - [`AGENTS.md`](AGENTS.md) — repository safety and source-of-truth rules.
 
 ## License
