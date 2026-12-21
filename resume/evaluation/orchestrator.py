@@ -7,6 +7,7 @@ import sys
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, cast
 from uuid import uuid4
@@ -329,6 +330,7 @@ class EvaluationRun:
         return {
             **self._report_metadata(),
             "schema_version": "1.0.0", "run_id": self.run_id, "mode": mode,
+            "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "report_language": self.prepared.request["report_language"],
             "input_fingerprints": self.prepared.fingerprints(),
             "canonical_revision": self.prepared.snapshot.revision,

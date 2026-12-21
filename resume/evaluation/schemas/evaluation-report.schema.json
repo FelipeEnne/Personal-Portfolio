@@ -12,6 +12,7 @@
   "properties": {
     "schema_version": {"const": "1.0.0"},
     "run_id": {"type": "string", "minLength": 1},
+    "generated_at": {"type": "string", "format": "date-time"},
     "mode": {"$ref": "evaluation-request.schema.json#/$defs/mode"},
     "report_language": {"$ref": "evaluation-request.schema.json#/$defs/language"},
     "input_fingerprints": {

@@ -2,7 +2,7 @@
 
 EN = {
     "title": "Resume evaluation", "metadata": "Evaluation metadata", "fingerprints": "Input fingerprints",
-    "run_id": "Run ID", "schema_version": "Schema version", "mode": "Evaluation mode", "report_language": "Report language",
+    "run_id": "Run ID", "generated_at": "Generated at (UTC)", "schema_version": "Schema version", "mode": "Evaluation mode", "report_language": "Report language",
     "rubric_version": "Rubric version", "canonical_revision": "Canonical revision",
     "execution_strategy": "Execution strategy", "execution_mode": "Actual execution",
     "target": "Evaluation target", "shared_target": "Shared evaluation target", "kind": "Input",
@@ -39,7 +39,7 @@ EN = {
 }
 PT = {
     "title": "Avaliação de currículo", "metadata": "Metadados da avaliação", "fingerprints": "Hashes das entradas",
-    "run_id": "ID da execução", "schema_version": "Versão do contrato", "mode": "Modo de avaliação", "report_language": "Idioma do relatório",
+    "run_id": "ID da execução", "generated_at": "Gerado em (UTC)", "schema_version": "Versão do contrato", "mode": "Modo de avaliação", "report_language": "Idioma do relatório",
     "rubric_version": "Versão da rubrica", "canonical_revision": "Revisão canônica",
     "execution_strategy": "Estratégia de execução", "execution_mode": "Execução realizada",
     "target": "Alvo da avaliação", "shared_target": "Alvo comum da avaliação", "kind": "Entrada",

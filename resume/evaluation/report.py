@@ -172,7 +172,7 @@ class _Markdown:
 
     def metadata(self) -> None:
         self.heading(self.label("metadata"))
-        keys = ("run_id", "schema_version", "mode", "report_language", "rubric_version", "canonical_revision",
+        keys = ("run_id", "generated_at", "schema_version", "mode", "report_language", "rubric_version", "canonical_revision",
                 "execution_strategy", "execution_mode")
         rows = [(self.label(key), self.term(self.report[key])) for key in keys if key in self.report]
         target = cast(Row, self.report.get("target", {}))
