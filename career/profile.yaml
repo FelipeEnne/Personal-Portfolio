@@ -3,9 +3,9 @@ profile:
 
   title:
     en: "Forward Deployed AI Engineer | AI Coding Agents & Full-Stack Engineering"
-    pt: "Engenheiro Forward Deployed de IA | Agentes de Codificação com IA e Engenharia Full Stack"
+    pt: "Forward Deployed AI Engineer | AI Coding Agents & Full-Stack Engineering"
 
-  location: "São José dos Campos, São Paulo, Brazil"
+  location: "Jacareí, São Paulo, Brazil"
 
   contact:
     email: "felipeenneai@gmail.com"
@@ -19,28 +19,43 @@ profile:
 
   summary:
     en: >
-      Software engineer with 7+ years of experience building web applications,
-      REST APIs, internal tools, and integrations. Focused on applied AI and
-      AI-assisted software development, including document Q&A projects,
-      BERTimbau fine-tuning, and AI coding agents in existing codebases.
-      Combines full-stack delivery with production support, payment workflows,
-      client collaboration, testing, and code review.
+      Software Engineer with 7+ years of combined professional, academic,
+      and project-based software development experience, with a focus on
+      Full-Stack Engineering and Applied AI.
+
+      Experienced in AI agents, AI coding agents, Model Context
+      Protocol (MCP), Retrieval-Augmented Generation (RAG), prompt
+      engineering, context engineering, and guardrails. Hands-on
+      projects involving multi-agent systems, multimodal AI,
+      LLM evaluation, and supervised model fine-tuning.
+
+      Strong background in Node.js, TypeScript, React, Python,
+      PostgreSQL, MongoDB, software architecture, system integrations,
+      automation, automated testing, code review, and production support.
 
     pt: >
-      Engenheiro de software com mais de 7 anos de experiência no
-      desenvolvimento de aplicações web, APIs REST, ferramentas internas e
-      integrações. Foco em IA aplicada e desenvolvimento de software com apoio
-      de IA, incluindo projetos de perguntas e respostas sobre documentos,
-      ajuste fino do BERTimbau e agentes de codificação com IA em bases de
-      código existentes. Combina entregas full stack com suporte à produção,
-      fluxos de pagamento, colaboração com clientes, testes e revisão de
-      código.
+      Engenheiro de Software com mais de 7 anos de experiência combinada
+      em desenvolvimento de software profissional, acadêmico e de projetos,
+      com foco em Engenharia Full Stack e Inteligência Artificial Aplicada.
+
+      Experiência com agentes de IA, AI Coding Agents, Model Context
+      Protocol (MCP), Retrieval-Augmented Generation (RAG), engenharia
+      de prompts, engenharia de contexto e guardrails. Experiência
+      prática em projetos envolvendo sistemas multiagentes, IA
+      multimodal, avaliação de LLMs e fine-tuning supervisionado
+      de modelos.
+
+      Sólida experiência com Node.js, TypeScript, React, Python,
+      PostgreSQL, MongoDB, arquitetura de software, integração de
+      sistemas, automação, testes automatizados, revisão de código
+      e suporte a sistemas em produção.
 
 skills:
   languages:
     - JavaScript
     - TypeScript
     - Python
+    - C#
 
   backend:
     - Node.js
@@ -64,8 +79,6 @@ skills:
   cloud:
     - Amazon Web Services (AWS)
     - Cloud Computing
-    - Cloud Platforms
-    - Cloud Services
 
   data_engineering:
     - Apache Spark
@@ -84,6 +97,7 @@ skills:
     - Jest
     - pytest
     - Puppeteer
+    - Automated Testing
 
   devops:
     - Docker
@@ -97,30 +111,69 @@ skills:
 
   code_quality:
     - Ruff
+    - Code Review
 
   integrations:
     - Salesforce
+    - Salesforce Data Cloud
     - SOQL
     - Jira
+    - Conta Azul
     - Stripe
     - Pagar.me
 
   artificial_intelligence:
-    - Applied AI
-    - AI Coding Agents
-    - Cursor
-    - OpenAI Codex
-    - Claude
-    - Retrieval-Augmented Generation (RAG)
+    - Agentic AI
+    - Multi-Agent Systems
+    - CrewAI
+    - AI Coding Agents (Cursor, OpenAI Codex, Claude)
+    - MCP
+    - RAG
     - Embeddings
     - Reranking
+    - Prompt Engineering
+    - Context Engineering
+    - Guardrails
+    - LLM Evaluation
+    - Multimodal AI
     - Fine-tuning
-    - BERTimbau
 
   concepts:
+    - Full-Stack Development
+    - Software Architecture
+    - System Design
+    - Database Modeling
+    - Data Structures
+    - Algorithms
+    - Brute Force
+    - Greedy Algorithms
+    - Combinatorial Optimization
+    - Operations Research
+    - Computational Simulation
+    - SIMUL8
+    - Process Optimization
+    - Process Automation
+    - Workflow Automation
     - ETL
     - Data Pipelines
     - Lakehouse Architecture
     - Medallion Architecture
     - Data Quality
+    - Data Validation
+    - Customer 360
+    - Identity Resolution
+    - Calculated Insights
+    - Customer Segmentation
     - API Integrations
+    - Payment Workflows
+    - Production Support
+    - Log Analysis
+    - Query Optimization
+    - Application Performance Optimization
+    - Requirements Gathering
+    - Technical Documentation
+    - Dependency Injection
+    - Error Handling
+    - Blockchain
+    - Smart Contracts
+    - CI/CD

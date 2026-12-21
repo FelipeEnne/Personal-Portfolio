@@ -3,6 +3,99 @@ projects:
   # FEATURED PROJECTS
   # ============================================================
 
+  - id: resume-evaluator
+    name: Resume Evaluator — Multi-Agent AI Evaluation System
+    type: AI Project
+    status: Active
+    featured: true
+    description:
+      en: Resume evaluation component of Personal Portfolio combining LLM assessments and deterministic
+        validation.
+      pt: Componente de avaliação de currículos do Personal Portfolio que combina avaliações por LLMs e
+        validação determinística.
+    technologies:
+      - Python
+      - JSON Schema
+      - OpenAI Codex
+    concepts:
+      - AI Agents
+      - Multi-Agent Systems
+      - Agent Orchestration
+      - LLM Evaluation
+      - Structured Outputs
+      - Context Engineering
+      - Guardrails
+      - Human-in-the-Loop
+      - Automated Testing
+    highlights:
+      en:
+        - Implemented seven specialized agent roles and configurable evaluation modes, combining qualitative
+          LLM assessments with deterministic scoring.
+        - Implemented structured outputs, bounded context packets, evidence validation and human approval
+          workflows.
+        - Added automated tests and evaluation reports.
+      pt:
+        - Implementei sete papéis especializados de agentes e modos configuráveis de avaliação, combinando
+          avaliações qualitativas por LLMs com pontuação determinística.
+        - Implementei saídas estruturadas, pacotes de contexto limitados, validação de evidências e fluxos
+          de aprovação humana.
+        - Adicionei testes automatizados e relatórios de avaliação.
+    links:
+      github: https://github.com/FelipeEnne/Personal-Portfolio
+      demo: null
+    skill_evidence:
+      professional: false
+      project_based: true
+    sources:
+      - github
+
+  - id: gaming-video-crew
+    name: Gaming Video Crew — Multi-Agent Content Generation
+    type: AI Project
+    status: Completed
+    featured: true
+    description:
+      en: Multi-agent workflow for researched video scripts, thumbnail generation and multimodal review.
+      pt: Fluxo multiagente para roteiros fundamentados em pesquisa, geração de thumbnails e revisão multimodal.
+    technologies:
+      - Python
+      - CrewAI
+      - CrewAI Tools
+      - Serper
+      - OpenAI API
+      - Docker
+    concepts:
+      - Multi-Agent Systems
+      - Agent Orchestration
+      - Tool Integration
+      - Multimodal AI
+      - Structured Outputs
+      - Prompt Engineering
+      - Context Engineering
+      - Guardrails
+      - Automated Testing
+    highlights:
+      en:
+        - Orchestrated three specialized agents for web research, script generation, thumbnail creation
+          and review.
+        - Integrated Serper search, OpenAI image generation and multimodal visual evaluation.
+        - Implemented validated JSON outputs, deterministic guardrails, validation-driven retries and automated
+          tests.
+      pt:
+        - Orquestrei três agentes especializados em pesquisa na web, geração de roteiros, criação de thumbnails
+          e revisão.
+        - Integrei a pesquisa Serper, a geração de imagens da OpenAI e a avaliação visual multimodal.
+        - Implementei saídas JSON validadas, guardrails determinísticos, novas tentativas orientadas por
+          validação e testes automatizados.
+    links:
+      github: https://github.com/FelipeEnne/gaming-video-crew
+      demo: null
+    skill_evidence:
+      professional: false
+      project_based: true
+    sources:
+      - github
+
   - id: wikipedia-live-analytics
     name: "Wikipedia Live Analytics"
     type: "Personal Project"
@@ -106,20 +199,15 @@ projects:
 
 
   - id: salesforce-data360-customer-intelligence
-    name: "Salesforce Data360 Customer Intelligence"
-    type: "Personal Project"
-    status: "Completed"
+    name: Salesforce Data360 Customer Intelligence
+    type: Personal Project
+    status: Completed
     featured: true
-
     description:
-      en: >
-        Customer 360 data model using Salesforce Data Cloud, Python, and
-        PostgreSQL.
-
-      pt: >
-        Modelo de dados Customer 360 com Salesforce Data Cloud, Python e
-        PostgreSQL.
-
+      en: End-to-end Customer 360 data pipeline using public Olist commerce data and synthetic customer
+        identities.
+      pt: Pipeline de dados Customer 360 de ponta a ponta com dados públicos de comércio da Olist e identidades
+        sintéticas de clientes.
     technologies:
       - Python
       - PostgreSQL
@@ -130,7 +218,7 @@ projects:
       - GitHub Actions
       - pytest
       - Ruff
-
+      - SQL
     concepts:
       - Customer 360
       - Data Integration
@@ -140,45 +228,35 @@ projects:
       - Data Quality
       - Automated Testing
       - CI/CD
-
+      - Data Engineering
+      - Data Ingestion
+      - Data Modeling
+      - Matching Rules
+      - Reconciliation Rules
     highlights:
       en:
-        - >
-          Implemented identity resolution, calculated insights, and
-          segmentation.
-
-        - >
-          Integrated Salesforce Data Cloud data with Python and PostgreSQL
-          workflows for customer intelligence use cases.
-
-        - >
-          Added automated testing, linting and CI workflows using pytest,
-          Ruff and GitHub Actions.
-
+        - Built a Customer 360 pipeline using Python, SQL, PostgreSQL, Salesforce CRM and Salesforce Data
+          Cloud, processing 96,096 Customer Master profiles.
+        - Implemented identity resolution using normalized email or phone matching and source-priority reconciliation.
+        - Implemented three Calculated Insights and two customer segments across sales, support and marketing
+          data.
+        - Added automated data validation, testing, linting and CI with pytest, Ruff and GitHub Actions.
       pt:
-        - >
-          Implementei resolução de identidade, calculated insights e
-          segmentação.
-
-        - >
-          Integrei dados do Salesforce Data Cloud a fluxos de trabalho com
-          Python e PostgreSQL para casos de uso de inteligência de clientes.
-
-        - >
-          Adicionei testes automatizados, linting e fluxos de CI usando pytest,
-          Ruff e GitHub Actions.
-
+        - Desenvolvi um pipeline Customer 360 com Python, SQL, PostgreSQL, Salesforce CRM e Salesforce Data
+          Cloud, processando 96.096 perfis do Customer Master.
+        - Implementei resolução de identidades por correspondência de e-mail ou telefone normalizados e
+          reconciliação por prioridade de fontes.
+        - Implementei três Calculated Insights e dois segmentos de clientes com dados de vendas, suporte
+          e marketing.
+        - Adicionei validação automatizada de dados, testes, linting e CI com pytest, Ruff e GitHub Actions.
     links:
-      github: "https://github.com/FelipeEnne/salesforce-data360-customer-intelligence"
+      github: https://github.com/FelipeEnne/salesforce-data360-customer-intelligence
       demo: null
-
     skill_evidence:
       professional: false
       project_based: true
-
     sources:
       - github
-
 
   - id: github-activity-lakehouse
     name: "GitHub Activity Lakehouse"
@@ -971,106 +1049,98 @@ projects:
 
 
   - id: ragchallenge-os-sertoes
-    name: "RAGChallenge — Os Sertões Document Q&A"
-    type: "AI Project"
-    status: null
+    name: RAGChallenge — Os Sertões Document Q&A
+    type: AI Project
+    status: Completed
     featured: true
-
     description:
-      en: >
-        Document question-answering project built around Os Sertões with
-        source citations.
-
-      pt: >
-        Projeto de perguntas e respostas sobre documentos baseado em Os Sertões
-        com citações das fontes.
-
+      en: Document question answering with three RAG architectures and page-level citations.
+      pt: Perguntas e respostas sobre documentos com três arquiteturas RAG e citações por página.
     technologies:
+      - Python
+      - Sentence Transformers
+      - PyTorch
+      - OpenAI API
+      - pypdf
+      - Docker
+      - JupyterLab
+    concepts:
       - Retrieval-Augmented Generation (RAG)
       - Naive RAG
       - Parent RAG
       - Reranking
-
-    concepts:
-      - Document Question Answering
-      - Source Citations
+      - Semantic Search
+      - Embeddings
+      - Cosine Similarity
+      - Document Chunking
+      - CrossEncoder Reranking
       - Page-level Citations
-
+      - Context Engineering
     highlights:
       en:
-        - >
-          Implemented Naive RAG, Parent RAG, and RAG with reranking to provide
-          page-level citations.
-
+        - Implemented Naive RAG, Parent RAG and Rerank RAG for comparison on five questions about Os Sertões.
+        - Built semantic retrieval using multilingual embeddings, cosine similarity, 300-word chunks with
+          75-word overlap, and two-page parent contexts.
+        - Implemented CrossEncoder reranking of 20 candidates to select five passages and generated answers
+          with page citations and insufficient-evidence instructions.
       pt:
-        - >
-          Implementei Naive RAG, Parent RAG e RAG com reranking para fornecer
-          citações por página.
-
+        - Implementei Naive RAG, Parent RAG e Rerank RAG para comparação em cinco perguntas sobre Os Sertões.
+        - Desenvolvi recuperação semântica com embeddings multilíngues, similaridade de cosseno, chunks
+          de 300 palavras com sobreposição de 75 e contextos parent de duas páginas.
+        - Implementei reranking com CrossEncoder de 20 candidatos para selecionar cinco trechos e geração
+          de respostas com citações por página e instruções para evidências insuficientes.
     links:
-      github: null
+      github: https://github.com/FelipeEnne/RAGChallenge
       demo: null
-
     skill_evidence:
       professional: false
       project_based: true
-
     sources:
-      - linkedin
-
-    source_notes:
-      source: "User-confirmed updated LinkedIn profile"
-      note: >
-        The profile identifies this as RAGChallenge and describes questions
-        about Os Sertões with page-level citations. No project dates or public
-        links were provided.
-
+      - github
 
   - id: bertimbau-customer-message-classification
-    name: "BERTimbau Customer Message Classification"
-    type: "AI Project"
+    name: BERTimbau Customer Message Classification
+    type: AI Project
     status: null
     featured: true
-
     description:
-      en: >
-        Portuguese-language customer message classification project using a
-        fine-tuned language model.
-
-      pt: >
-        Projeto de classificação de mensagens de clientes em português com
-        um modelo de linguagem ajustado.
-
+      en: Portuguese customer intent classification project using supervised BERTimbau fine-tuning.
+      pt: Projeto de classificação de intenções de clientes em português com fine-tuning supervisionado
+        do BERTimbau.
     technologies:
+      - Python
       - BERTimbau
-      - Fine-tuning
-
+      - Hugging Face Transformers
+      - PyTorch
+      - Docker
     concepts:
+      - Fine-tuning
       - Text Classification
       - Portuguese Language Processing
-
+      - NLP
+      - Data Validation
+      - Model Evaluation
+      - Inference
     highlights:
       en:
-        - >
-          Fine-tuned BERTimbau to classify Portuguese customer messages as
+        - Implemented a supervised fine-tuning pipeline for classifying Portuguese customer messages as
           sales or support.
-
+        - Added data validation, tokenization, training, inference and evaluation using an independent synthetic
+          test set.
+        - Configured accuracy, precision, recall, F1-score and confusion matrix reporting in a reproducible
+          Docker environment.
       pt:
-        - >
-          Ajustei o BERTimbau para classificar mensagens de clientes em
+        - Implementei um pipeline de fine-tuning supervisionado para classificar mensagens de clientes em
           português como vendas ou suporte.
-
+        - Adicionei validação de dados, tokenização, treinamento, inferência e avaliação com um conjunto
+          independente de dados sintéticos.
+        - Configurei relatórios de acurácia, precisão, recall, F1-score e matriz de confusão em ambiente
+          Docker reproduzível.
     links:
-      github: null
+      github: https://github.com/FelipeEnne/customer-intent-finetuning
       demo: null
-
     skill_evidence:
       professional: false
       project_based: true
-
     sources:
-      - linkedin
-
-    source_notes:
-      source: "User-confirmed updated LinkedIn profile"
-      note: "No project dates or public links were provided."
+      - github

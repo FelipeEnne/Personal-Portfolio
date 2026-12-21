@@ -2,7 +2,7 @@ experiences:
   - id: freelance
     role:
       en: "Forward Deployed AI Engineer"
-      pt: "Engenheiro Forward Deployed de IA"
+      pt: "Forward Deployed AI Engineer"
     company: "Workana / Self-Employed"
     employment_type: "Freelance"
     location: "Jacareí, São Paulo, Brazil"
@@ -25,42 +25,53 @@ experiences:
       - OpenAI Codex
       - Claude
       - Retrieval-Augmented Generation (RAG)
-      - BERTimbau
+      - AI Agents
+      - Model Context Protocol (MCP)
+      - Contextual Compression RAG
+      - Prompt Engineering
+      - Context Engineering
+      - Guardrails
+      - Jest
+      - pytest
+      - Puppeteer
+      - Code Review
+      - Automated Testing
+      - Software Architecture
+      - System Design
+      - Database Modeling
+      - API Integrations
+      - Process Automation
+      - Production Support
+      - Technical Documentation
+      - Requirements Gathering
+      - Application Deployment
 
     highlights:
       en:
         - >
-          Develop and maintain full-stack applications using TypeScript,
-          Node.js, React, PostgreSQL, MongoDB, and Docker.
+          Develop AI-powered solutions using AI agents, MCP, and RAG, including contextual compression, prompt engineering, context engineering, and guardrails.
 
         - >
-          Use Cursor, OpenAI Codex, and Claude to investigate bugs and
-          implement features in existing codebases. Provide repository context
-          and acceptance criteria, then validate changes through automated
-          testing and code review.
+          Leverage Cursor, OpenAI Codex, and Claude to implement features and resolve bugs, validating software changes through automated testing with Jest, pytest, and Puppeteer, alongside code reviews.
 
         - >
-          Work directly with freelance clients through Workana and independent
-          projects to clarify requirements, estimate scope, prioritize tasks,
-          and deliver web applications, REST APIs, integrations, and
-          automations.
+          Design, develop, deploy, and maintain full-stack applications, REST APIs, and integrations using Node.js, TypeScript, React, Python, PostgreSQL, MongoDB, and Docker.
+
+        - >
+          Manage end-to-end software delivery, including client requirements, software architecture, database modeling, process automation, production troubleshooting, and technical documentation.
 
       pt:
         - >
-          Desenvolvo e mantenho aplicações full stack usando TypeScript,
-          Node.js, React, PostgreSQL, MongoDB e Docker.
+          Desenvolvo soluções baseadas em inteligência artificial utilizando agentes de IA, MCP e RAG, incluindo compressão contextual, engenharia de prompts, engenharia de contexto e guardrails.
 
         - >
-          Uso Cursor, OpenAI Codex e Claude para investigar bugs e implementar
-          funcionalidades em bases de código existentes. Forneço contexto do
-          repositório e critérios de aceitação, depois valido as mudanças com
-          testes automatizados e revisão de código.
+          Utilizo Cursor, OpenAI Codex e Claude para implementar funcionalidades e corrigir bugs, validando alterações por meio de testes automatizados com Jest, pytest e Puppeteer, além de revisões de código.
 
         - >
-          Trabalho diretamente com clientes freelancer pela Workana e em
-          projetos independentes para esclarecer requisitos, estimar escopo,
-          priorizar tarefas e entregar aplicações web, APIs REST, integrações
-          e automações.
+          Projeto, desenvolvo, implanto e mantenho aplicações Full Stack, APIs REST e integrações utilizando Node.js, TypeScript, React, Python, PostgreSQL, MongoDB e Docker.
+
+        - >
+          Gerencio o ciclo completo de entrega de software, incluindo levantamento de requisitos com clientes, arquitetura de software, modelagem de bancos de dados, automação de processos, resolução de problemas em produção e documentação técnica.
 
     source_notes:
       cv_role: "Full Stack Developer"
@@ -84,62 +95,54 @@ experiences:
       - Node.js
       - MongoDB
       - Salesforce
-      - Puppeteer
       - REST APIs
       - Stripe
       - Pagar.me
       - Conta Azul
+      - Jest
+      - Code Review
+      - Automated Testing
+      - Log Analysis
+      - Production Support
+      - Payment Workflows
+      - Data Consistency
+      - Process Automation
+      - Query Optimization
+      - Application Performance Optimization
+      - Application Deployment
+      - System Monitoring
+      - Technical Documentation
+      - Requirements Gathering
+      - Technical Support
+      - Legacy Systems
 
     highlights:
       en:
         - >
-          Developed and maintained web applications, REST APIs, internal
-          tools, and backend integrations using JavaScript, Node.js,
-          TypeScript, MongoDB, Salesforce, and third-party services.
+          Developed and maintained full-stack applications, legacy systems, REST APIs, and internal tools using JavaScript, TypeScript, Node.js, MongoDB, and Salesforce.
 
         - >
-          Designed and maintained integrations between internal systems,
-          Salesforce, Conta Azul, Stripe, Pagar.me, and third-party platforms,
-          improving data reliability and reducing manual work.
+          Designed and maintained integrations with Salesforce, Conta Azul, Stripe, Pagar.me, and third-party platforms, supporting payment workflows, data consistency, and process automation.
 
         - >
-          Investigated and resolved production issues involving API
-          integrations, payment workflows, Salesforce processes, data
-          consistency, and critical business operations.
+          Investigated production logs, resolved payment and integration failures, optimized database queries and application performance, and supported application deployment and system monitoring.
 
         - >
-          Developed internal automations with Puppeteer and Python scripts,
-          collaborating with product, support, operations, and engineering
-          teams to deliver practical improvements.
+          Implemented automated tests with Jest, participated in code reviews, maintained technical documentation, gathered requirements, and provided technical support to internal teams.
 
-        - >
-          Contributed to software architecture, code quality, troubleshooting,
-          and continuous improvement of production systems.
 
       pt:
         - >
-          Desenvolvi e mantive aplicações web, APIs REST, ferramentas
-          internas e integrações de backend usando JavaScript, Node.js,
-          TypeScript, MongoDB, Salesforce e serviços de terceiros.
+          Desenvolvi e mantive aplicações Full Stack, sistemas legados, APIs REST e ferramentas internas utilizando JavaScript, TypeScript, Node.js, MongoDB e Salesforce.
 
         - >
-          Projetei e mantive integrações entre sistemas internos, Salesforce,
-          Conta Azul, Stripe, Pagar.me e plataformas de terceiros, melhorando
-          a confiabilidade dos dados e reduzindo o trabalho manual.
+          Projetei e mantive integrações com Salesforce, Conta Azul, Stripe, Pagar.me e plataformas de terceiros, contribuindo para fluxos de pagamento, consistência de dados e automação de processos.
 
         - >
-          Investiguei e resolvi problemas de produção envolvendo integrações
-          de APIs, fluxos de pagamento, processos do Salesforce, consistência
-          de dados e operações críticas do negócio.
+          Investiguei logs de produção, corrigi falhas em pagamentos e integrações, otimizei consultas a bancos de dados e o desempenho de aplicações, além de contribuir com a implantação e o monitoramento de sistemas.
 
         - >
-          Desenvolvi automações internas com Puppeteer e scripts Python,
-          colaborando com as equipes de produto, suporte, operações e
-          engenharia para entregar melhorias práticas.
-
-        - >
-          Contribuí para a arquitetura de software, qualidade do código,
-          solução de problemas e melhoria contínua dos sistemas de produção.
+          Implementei testes automatizados com Jest, participei de revisões de código, mantive documentação técnica, realizei levantamento de requisitos e forneci suporte técnico às equipes internas.
 
 
   - id: edsx
@@ -159,55 +162,36 @@ experiences:
       - SQL
       - Web Development
       - Blockchain
+      - HTML
+      - CSS
+      - Smart Contracts
+      - Git
+      - GitHub
+      - API Integrations
+      - Bug Fixing
+      - Requirements Gathering
 
     highlights:
       en:
         - >
-          Built and maintained full-stack web application features using
-          JavaScript, frontend technologies, backend logic, and API
-          integrations.
+          Developed full-stack web application features using JavaScript, HTML, and CSS, implementing frontend and backend functionality, REST APIs, and external API integrations.
 
         - >
-          Developed a blockchain-based smart contract, gaining hands-on
-          experience with smart contract development and decentralized
-          technologies.
+          Developed a blockchain-based smart contract, gaining practical experience with blockchain and decentralized technologies.
 
         - >
-          Contributed to application improvements, bug fixes, and software
-          maintenance.
-
-        - >
-          Supported client-facing solutions and blockchain-related research,
-          collaborating with a remote international team and adapting
-          quickly to new technologies.
-
-        - >
-          Contributed to application improvements, bug fixes, and software
-          maintenance.
+          Collaborated on requirements gathering, investigated and resolved software bugs, and used Git and GitHub for version control.
 
       pt:
         - >
-          Desenvolvi e mantive funcionalidades full stack de aplicações web
-          usando JavaScript, tecnologias de frontend, lógica de backend e
-          integrações de APIs.
+          Desenvolvi funcionalidades para aplicações web Full Stack utilizando JavaScript, HTML e CSS, implementando recursos de frontend e backend, APIs REST e integrações com APIs externas.
 
         - >
-          Desenvolvi um smart contract baseado em blockchain, adquirindo
-          experiência prática com contratos inteligentes e tecnologias
-          descentralizadas.
+          Desenvolvi um contrato inteligente (Smart Contract) baseado em blockchain, adquirindo experiência prática com tecnologias descentralizadas.
 
         - >
-          Contribuí para melhorias na aplicação, correções de bugs e
-          manutenção de software.
+          Colaborei no levantamento de requisitos, investiguei e corrigi bugs e utilizei Git e GitHub para controle de versão.
 
-        - >
-          Apoiei soluções voltadas para clientes e pesquisas relacionadas a
-          blockchain, colaborando com uma equipe internacional remota e me
-          adaptando rapidamente a novas tecnologias.
-
-        - >
-          Contribuí para melhorias na aplicação, correções de bugs e
-          manutenção de software.
 
   - id: embraer
     role:
@@ -230,23 +214,17 @@ experiences:
     highlights:
       en:
         - >
-          Built QlikView dashboards and reports to monitor operational
-          indicators, support internal teams, and improve data-driven
-          decision-making.
+          Developed and maintained interactive dashboards and reports using QlikView to support operational data analysis and business decision-making.
 
         - >
-          Processed, cleaned, and analyzed operational data, identifying
-          patterns, inconsistencies, and process improvement opportunities.
+          Processed, cleaned, and analyzed operational data, transforming raw information into actionable insights for business teams.
 
       pt:
         - >
-          Criei dashboards e relatórios no QlikView para monitorar indicadores
-          operacionais, apoiar equipes internas e melhorar a tomada de decisões
-          orientada por dados.
+          Desenvolvi e mantive dashboards interativos e relatórios utilizando QlikView para apoiar a análise de dados operacionais e a tomada de decisões.
 
         - >
-          Processei, limpei e analisei dados operacionais, identificando
-          padrões, inconsistências e oportunidades de melhoria de processos.
+          Realizei o processamento, a limpeza e a análise de dados operacionais, transformando dados brutos em informações relevantes para as equipes de negócio.
 
 
   - id: kuadro
@@ -271,25 +249,23 @@ experiences:
     highlights:
       en:
         - >
-          Built and maintained internal web applications for educational
-          operations using JavaScript, React, GraphQL, frontend/backend
-          features, bug fixes, and system improvements.
+          Developed and maintained internal web applications supporting educational operations using JavaScript, React, and GraphQL.
 
         - >
-          Worked with technical and non-technical stakeholders to understand
-          requirements, define scope, and improve internal tools in a
-          fast-paced edtech environment.
+          Implemented frontend and backend features, resolved software bugs, and improved existing internal systems.
+
+        - >
+          Collaborated with technical and non-technical stakeholders to gather requirements, define scope, and improve internal tools in an EdTech environment.
 
       pt:
         - >
-          Desenvolvi e mantive aplicações web internas para operações
-          educacionais usando JavaScript, React, GraphQL, funcionalidades de
-          frontend/backend, correções de bugs e melhorias de sistemas.
+          Desenvolvi e mantive aplicações web internas voltadas às operações educacionais, utilizando JavaScript, React e GraphQL.
 
         - >
-          Trabalhei com stakeholders técnicos e não técnicos para entender
-          requisitos, definir o escopo e melhorar ferramentas internas em um
-          ambiente edtech dinâmico.
+          Implementei funcionalidades de frontend e backend, corrigi bugs e realizei melhorias nos sistemas internos existentes.
+
+        - >
+          Colaborei com equipes técnicas e não técnicas no levantamento de requisitos, definição de escopo e aprimoramento de ferramentas internas em um ambiente EdTech.
 
     source_notes:
       cv_role: "Full Stack Developer"
@@ -314,15 +290,17 @@ experiences:
     highlights:
       en:
         - >
-          Teaching Assistant in Statistics and Operations Research,
-          supporting students, grading exercises and assisting with
-          distance learning tools.
+          Supported undergraduate teaching activities in Statistics and Operations Research, assisting students with quantitative methods and problem-solving.
+
+        - >
+          Assisted with student guidance, academic assessments, grading, and the use of distance learning tools.
 
       pt:
         - >
-          Monitor em Estatística e Pesquisa Operacional, apoiando alunos,
-          corrigindo exercícios e auxiliando com ferramentas de ensino a
-          distância.
+          Auxiliei nas atividades de ensino de graduação nas disciplinas de Estatística e Pesquisa Operacional, orientando alunos na aplicação de métodos quantitativos e na resolução de problemas.
+
+        - >
+          Contribuí com a orientação de alunos, avaliações acadêmicas, correção de atividades e utilização de ferramentas de ensino a distância.
 
     source_notes:
       previous_cv_start_date: "2018-03"
