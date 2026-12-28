@@ -49,26 +49,26 @@ experiences:
     highlights:
       en:
         - >
-          Develop AI-powered solutions using AI agents, MCP, and RAG, including contextual compression, prompt engineering, context engineering, and guardrails.
+          Develop AI-powered solutions using AI agents, Model Context Protocol (MCP), and Retrieval-Augmented Generation (RAG), including contextual compression, prompt engineering, context engineering, and guardrails.
 
         - >
           Leverage Cursor, OpenAI Codex, and Claude to implement features and resolve bugs, validating software changes through automated testing with Jest, pytest, and Puppeteer, alongside code reviews.
 
         - >
-          Design, develop, deploy, and maintain full-stack applications, REST APIs, and integrations using Node.js, TypeScript, React, Python, PostgreSQL, MongoDB, and Docker.
+          Design, develop, deploy, and maintain full-stack applications, FastAPI and Node.js REST APIs, and database models using TypeScript, React, Python, PostgreSQL, MongoDB, and Docker.
 
         - >
           Manage end-to-end software delivery, including client requirements, software architecture, database modeling, process automation, production troubleshooting, and technical documentation.
 
       pt:
         - >
-          Desenvolvo soluções baseadas em inteligência artificial utilizando agentes de IA, MCP e RAG, incluindo compressão contextual, engenharia de prompts, engenharia de contexto e guardrails.
+          Desenvolvo soluções baseadas em inteligência artificial utilizando agentes de IA, Model Context Protocol (MCP) e Retrieval-Augmented Generation (RAG), incluindo compressão contextual, engenharia de prompts, engenharia de contexto e guardrails.
 
         - >
           Utilizo Cursor, OpenAI Codex e Claude para implementar funcionalidades e corrigir bugs, validando alterações por meio de testes automatizados com Jest, pytest e Puppeteer, além de revisões de código.
 
         - >
-          Projeto, desenvolvo, implanto e mantenho aplicações Full Stack, APIs REST e integrações utilizando Node.js, TypeScript, React, Python, PostgreSQL, MongoDB e Docker.
+          Projeto, desenvolvo, implanto e mantenho aplicações Full Stack, APIs REST com FastAPI e Node.js e modelagem de bancos de dados utilizando TypeScript, React, Python, PostgreSQL, MongoDB e Docker.
 
         - >
           Gerencio o ciclo completo de entrega de software, incluindo levantamento de requisitos com clientes, arquitetura de software, modelagem de bancos de dados, automação de processos, resolução de problemas em produção e documentação técnica.

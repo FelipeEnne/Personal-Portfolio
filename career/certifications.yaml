@@ -200,7 +200,7 @@ certifications:
     credential_url: null
 
     featured: false
-    resume_eligible: true
+    resume_eligible: false
 
     source_notes:
       source: "User-provided certificate"

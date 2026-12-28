@@ -20,35 +20,30 @@ profile:
   summary:
     en: >
       Software Engineer with 7+ years of combined professional, academic,
-      and project-based software development experience, with a focus on
-      Full-Stack Engineering and Applied AI.
+      and project-based experience in Full-Stack Engineering and Applied AI.
 
-      Experienced in AI agents, AI coding agents, Model Context
-      Protocol (MCP), Retrieval-Augmented Generation (RAG), prompt
-      engineering, context engineering, and guardrails. Hands-on
-      projects involving multi-agent systems, multimodal AI,
-      LLM evaluation, and supervised model fine-tuning.
+      Professionally, delivered production web apps, REST APIs, and
+      payment/CRM integrations with Node.js, TypeScript, and MongoDB
+      (stays.net), React and GraphQL (Kuadro), JavaScript (EDSX), and
+      freelance Python/FastAPI systems with AI agents, MCP, and RAG.
 
-      Strong background in Node.js, TypeScript, React, Python,
-      PostgreSQL, MongoDB, software architecture, system integrations,
-      automation, automated testing, code review, and production support.
+      Personal AI projects include multi-agent orchestration, CrossEncoder
+      RAG reranking, LLM evaluation, multimodal pipelines, and BERTimbau
+      fine-tuning for Portuguese intent classification.
 
     pt: >
       Engenheiro de Software com mais de 7 anos de experiência combinada
-      em desenvolvimento de software profissional, acadêmico e de projetos,
-      com foco em Engenharia Full Stack e Inteligência Artificial Aplicada.
+      (profissional, acadêmica e de projetos) em Engenharia Full Stack e
+      IA Aplicada.
 
-      Experiência com agentes de IA, AI Coding Agents, Model Context
-      Protocol (MCP), Retrieval-Augmented Generation (RAG), engenharia
-      de prompts, engenharia de contexto e guardrails. Experiência
-      prática em projetos envolvendo sistemas multiagentes, IA
-      multimodal, avaliação de LLMs e fine-tuning supervisionado
-      de modelos.
+      Profissionalmente, entregou aplicações web, APIs REST e integrações
+      de pagamento/CRM com Node.js, TypeScript e MongoDB (stays.net),
+      React e GraphQL (Kuadro), JavaScript (EDSX) e projetos autônomos em
+      Python/FastAPI com agentes de IA, MCP e RAG.
 
-      Sólida experiência com Node.js, TypeScript, React, Python,
-      PostgreSQL, MongoDB, arquitetura de software, integração de
-      sistemas, automação, testes automatizados, revisão de código
-      e suporte a sistemas em produção.
+      Projetos pessoais de IA incluem orquestração multiagente, reranking
+      em RAG com CrossEncoder, avaliação de LLMs, pipelines multimodais e
+      fine-tuning do BERTimbau para classificação de intenções.
 
 skills:
   languages:

@@ -13,7 +13,7 @@ default_resume:
 
     max_highlights:
       freelance: 3
-      stays: 2
+      stays: 3
       edsx: 1
       embraer: 1
       kuadro: 1
@@ -39,14 +39,15 @@ default_resume:
       en:
         resume-evaluator: 1
         gaming-video-crew: 1
-        ragchallenge-os-sertoes: 1
+        ragchallenge-os-sertoes: 2
       pt:
         resume-evaluator: 1
         gaming-video-crew: 1
-        ragchallenge-os-sertoes: 1
+        ragchallenge-os-sertoes: 2
 
   skills:
     include_groups:
+      - artificial_intelligence
       - languages
       - backend
       - frontend
@@ -55,9 +56,22 @@ default_resume:
       - testing
       - devops
       - integrations
-      - artificial_intelligence
 
     include_items:
+      frontend:
+        - HTML5
+        - CSS3
+        - React
+        - Redux
+      cloud:
+        - Amazon Web Services (AWS)
+      devops:
+        - Docker
+        - Docker Compose
+        - Linux
+        - Git
+        - GitHub
+        - GitHub Actions
       artificial_intelligence:
         - Agentic AI
         - Multi-Agent Systems
